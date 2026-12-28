@@ -193,7 +193,7 @@ function TeamMap({ room, messages, working, result, find, roles }) {
           {result ? (
             <>
               <strong className={result.report.risky ? "low" : "fine"}>{result.report.risky ? "High risk" : "Low risk"}</strong>
-              <small>{result.correct ? "Matches the answer key" : "Answer key disagrees"}</small>
+              <small className={result.correct ? undefined : "low"}>{result.correct ? "Matches the answer key" : "Wrong, says the answer key"}</small>
             </>
           ) : (
             idle

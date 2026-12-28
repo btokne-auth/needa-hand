@@ -120,7 +120,7 @@ export default function Jobs({ agents, roles, emails, live, title, scoreOf, work
         <ol className="rule">
           {(form.holdRisky
             ? [
-                ["When", "!", "The report says high risk"],
+                ["When", "!", "The report says high risk, or has a warning"],
                 ["Then", "$", "Hold the payment"],
                 ["Then", "#", "Sign it in the audit log"],
                 ["Else", "?", "Wait for you to decide"],

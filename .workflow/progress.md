@@ -60,3 +60,5 @@
   filler text was removed. Saved replies work on the live link. 47 tests pass.
 - task7d: payment decisions (signed), Needs you, hold rule, agent picker, side by side,
   audit log and wordmark. 49 tests pass. Not yet tried with real models.
+- task7e: a real-model job works on the live link. It missed a lookalike address, so
+  plain code now checks the address too. 51 tests pass.

@@ -35,7 +35,7 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/team.js` | Applicants, filter, lead and partners |
 | `lib/saved.js` | Saved sample replies, used without model keys (server only) |
 | `lib/models.js` | The one function for real model calls, with a timeout and backup (server only) |
-| `lib/job.js` | A whole job: start, work, finish, and the person's decision. Also certificates, Try and edited instructions (server only) |
+| `lib/job.js` | A whole job: start, work, finish, the address check, and the person's decision. Also certificates, Try and edited instructions (server only) |
 | `lib/attacks.js` | The three attacks and their reports (server only) |
 | `app/api/job/route.js` | The one API route for every action |
 | `app/Network.js` | The page: menu, addresses like `#agents`, the records and the running job |

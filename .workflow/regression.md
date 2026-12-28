@@ -14,3 +14,4 @@
 | R10 | Demo mode can't certify new words | Without keys: change instructions, Save and test | A message, and no certificate | Pass | 2026-12-28 |
 | R11 | Only a person approves a payment, once | `npm test` | The rule can only hold. A second decision is refused | Pass | 2026-12-28 |
 | R12 | The audit log finds changed records | Log, Check signatures | Says how many match, or that they don't | Pass | 2026-12-28 |
+| R13 | A lookalike address the team misses gets a warning | `npm test` | A warning, and the rule holds the payment | Pass | 2026-12-28 |

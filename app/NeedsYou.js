@@ -27,6 +27,7 @@ export default function NeedsYou({ jobs, untested, failed, find, locked, onDecid
               <strong>{job.title}</strong>
               <small>
                 {firstName(find(job.team[2]))} says <b className={job.risky ? "low" : "fine"}>{job.risky ? "High risk" : "Low risk"}</b>
+                {job.warned && ", with a warning"}
               </small>
             </span>
           </div>
@@ -51,6 +52,7 @@ export default function NeedsYou({ jobs, untested, failed, find, locked, onDecid
 
 // The safer choice for this report is the white button.
 export function Decide({ job, decision, locked, onDecide }) {
+  const careful = job.risky || job.warned;
   if (decision) {
     const held = decision.choice === "hold";
     return (
@@ -62,11 +64,11 @@ export function Decide({ job, decision, locked, onDecide }) {
   }
   return (
     <div className="buttons">
-      <button className={job.risky ? "main" : ""} disabled={locked} onClick={() => onDecide(job.id, "hold")}>
+      <button className={careful ? "main" : ""} disabled={locked} onClick={() => onDecide(job.id, "hold")}>
         Hold payment
       </button>
-      <button className={job.risky ? "" : "main"} disabled={locked} onClick={() => onDecide(job.id, "approve")}>
-        Approve{job.risky ? " anyway" : ""}
+      <button className={careful ? "" : "main"} disabled={locked} onClick={() => onDecide(job.id, "approve")}>
+        Approve{careful ? " anyway" : ""}
       </button>
     </div>
   );
