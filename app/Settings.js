@@ -61,9 +61,8 @@ export default function Settings({ agent, agents, roles, live, custom, certifica
           <textarea id="instructions" rows={5} required maxLength={MAX} value={text} onChange={(event) => setText(event.target.value)} />
           <p className="spread quiet">
             <span>
-              {live
-                ? "Used on your next job, test or try with a real model."
-                : "Saved sample replies don't change with these words. They need a real model."}
+              {/* Without keys these words do nothing, so the page has to say so. */}
+              {!live && "Demo mode: these words need a real model."}
             </span>
             <span>
               {text.length}/{MAX}

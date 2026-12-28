@@ -89,7 +89,7 @@ export default function Attacks({ agents, attackers, scoreOf, disabled, attack, 
         </button>
       </div>
 
-      <Group title="Attacker" value="Scripted, but checked like everyone else">
+      <Group title="Attacker" value={attacker.name}>
         <div className="picker attackers">
           {ATTACKS.map((item) => {
             const agent = attackers.find(({ id }) => id === item.agent);
@@ -99,7 +99,7 @@ export default function Attacks({ agents, attackers, scoreOf, disabled, attack, 
                 <span>
                   <strong>{item.title}</strong>
                   <small>
-                    {agent.name}, score {scoreOf(agent.id)}
+                    {agent.name}, proven {scoreOf(agent.id)}
                   </small>
                 </span>
               </button>

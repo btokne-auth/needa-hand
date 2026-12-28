@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EmailDetails } from "./Jobs.js";
-import { Change, Choices, Face, Group, Mark, RECORDS, Score, Status, Terminal, firstName } from "./parts.js";
+import { PALETTES } from "./ascii.js";
+import { cluesIn, splitByClues } from "./evidence.js";
+import { Choices, Face, Group, Mark, RECORDS, Score, Status, Terminal, firstName } from "./parts.js";
 
 const ORDER = ["sender", "content", "lead"];
-const FEW = 6; // log lines to show at first
 
 const MESSAGES = {
-  working: "A real model can take up to a minute.",
+  working: "Working.",
   stopped: "Stopped. Nothing was recorded.",
   failed: "A step failed. Nothing was recorded.",
   unfilled: "No team could be formed. Post it again with a lower score.",
@@ -28,22 +28,22 @@ export default function Room({ job, status, log, result, error, agents, roles, e
   const now = status === "done" ? 5 : signed === 3 ? 3 : room ? 2 : 1;
   const steps = [
     ["Posted", `Lowest score ${form.minScore}`],
-    ["Shortlisted", applicants.length ? `${passed.length} of ${applicants.length} agents` : "Reading applications"],
+    ["Shortlisted", applicants.length ? `${passed.length} of ${applicants.length} agents` : ""],
     ["Working", `${signed} of 3 signed`],
-    ["Checked", "Against hidden answers"],
-    ["Reviewed", result ? "Scores updated" : "Scores update"],
+    ["Checked", "5 hidden tests"],
+    ["Reviewed", result ? "Scores updated" : ""],
   ];
 
   return (
-    <>
+    <div className="wide">
       <div className="title-row top-aligned">
         <div>
           <h1>{form.title}</h1>
           <div className="tags facts-line">
             <Pair label="Emails" value={room?.emailIds.length ?? 6} />
             <Pair label="Lowest score" value={form.minScore} />
-            {room && working && <TimeLeft deadline={room.deadline} />}
             <Pair label="Answers" value={(room?.mode ?? form.mode) === "live" ? "real models" : "saved samples"} />
+            {room && working && <TimeLeft deadline={room.deadline} />}
           </div>
         </div>
         {working ? (
@@ -66,45 +66,25 @@ export default function Room({ job, status, log, result, error, agents, roles, e
         ))}
       </ol>
 
-      <p role="status" className="room-status">
+      {/* The page already shows these, so only screen readers need the words. */}
+      <p role="status" className={working || status === "done" || status === "failed" ? "hidden-label" : "notice"}>
         {MESSAGES[status]}
       </p>
       {status === "failed" && (
         <p role="alert" className="notice">
-          {error} <button onClick={onRetry}>Try again</button>
+          {error} Nothing was recorded. <button onClick={onRetry}>Try again</button>
         </p>
       )}
 
+      {room && <TeamMap room={room} messages={messages} working={working} result={result} find={find} roles={roles} />}
+      {result && <Report result={result} />}
+      {result && <ScoreCards team={result.team} find={find} roles={roles} />}
+
       <div className="columns">
         <div className="wide">
-          {result && <Report result={result} find={find} />}
-          {room && <TeamMap room={room} signed={signed} working={working} find={find} roles={roles} />}
-          {signed > 0 && (
-            <Group title="What they found" value={email.vendor}>
-              {messages.map((message) => {
-                const agent = find(message.from);
-                const finding = message.findings[room.jobEmailId];
-                const risky = Object.values(message.findings).filter((item) => item.risky).length;
-                return (
-                  <div key={message.role} className="row person finding">
-                    <Face agent={agent} />
-                    <span>
-                      <strong>{agent.name}</strong>
-                      <span>{finding.reason}</span>
-                      <small>
-                        Marked {risky} of {room.emailIds.length} emails as risky
-                      </small>
-                    </span>
-                    <Status kind={finding.risky ? "bad" : "good"}>{finding.risky ? "Risky" : "Safe"}</Status>
-                  </div>
-                );
-              })}
-              <EmailDetails email={email} />
-            </Group>
-          )}
+          {signed > 0 && <Evidence email={email} room={room} messages={messages} find={find} roles={roles} />}
           <Activity log={log} agents={agents} />
         </div>
-
         <aside className="side">
           {applicants.length > 0 &&
             [
@@ -129,7 +109,7 @@ export default function Room({ job, status, log, result, error, agents, roles, e
             ))}
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -140,161 +120,349 @@ const Pair = ({ label, value }) => (
   </span>
 );
 
-function TimeLeft({ deadline }) {
+function useNow() {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  const seconds = Math.max(0, Math.round((deadline - now) / 1000));
+  return now;
+}
+
+function TimeLeft({ deadline }) {
+  const seconds = Math.max(0, Math.round((deadline - useNow()) / 1000));
   return <Pair label="Time left" value={`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`} />;
 }
 
-function Report({ result, find }) {
-  const { report, warning, correct, team } = result;
-  return (
-    <>
-      <Group title="Report" value={<Status kind={report.risky ? "bad" : "good"}>{report.risky ? "High risk" : "Low risk"}</Status>}>
-        {warning && (
-          <p role="alert" className="row warning">
-            <span>
-              <strong>Warning.</strong> {warning}
-            </span>
-          </p>
-        )}
-        <p className="row about">{report.reason}</p>
-        <div className="row">
-          <span>Next step</span>
-          <span className="row-value">{report.nextStep}</span>
-        </div>
-        <div className="row">
-          <span>Answer key</span>
-          <span className="row-value">{correct ? "The team got it right" : "Disagrees with this report"}</span>
-        </div>
-      </Group>
-      <Group title="Marks">
-        <div className="mark-row head" aria-hidden="true">
-          <span>Agent</span>
-          <span>Hidden tests</span>
-          <span>New score</span>
-        </div>
-        {team.map((member) => (
-          <div key={member.id} className="mark-row">
-            <span className="person">
-              <Face agent={find(member.id)} />
-              <strong>{find(member.id).name}</strong>
-            </span>
-            <Mark value={member.mark} />
-            <Change before={member.before} after={member.after} />
-          </div>
-        ))}
-      </Group>
-    </>
-  );
+// How long the current agent has been working, so a slow model doesn't look stuck.
+function Seconds() {
+  const [start] = useState(Date.now);
+  return <code>{Math.max(0, Math.round((useNow() - start) / 1000))}s</code>;
 }
 
-// Who leads, who works for them, and the one record each partner can open.
-// A light runs along a line only while something is really moving on it.
-function TeamMap({ room, signed, working, find, roles }) {
-  const state = (role) => {
-    const i = ORDER.indexOf(role);
-    if (i < signed) return ["good", "Signed"];
-    if (i === signed && working) return ["warn", role === "lead" ? "Writing" : "Checking"];
-    return ["none", "Waiting"];
-  };
-  const active = working ? ORDER[signed] : null;
-  const lead = find(room.team.lead);
+// ---------- Team map ----------
+
+// Work moves from left to right: a record, the one agent who may open it, the
+// lead, the report. A light runs along a line only while something moves on it.
+function TeamMap({ room, messages, working, result, find, roles }) {
+  const active = working ? ORDER[messages.length] : null;
+  const idle = <Status kind="none">{working ? "Waiting" : "Not done"}</Status>;
+  const messageOf = (role) => messages.find((message) => message.role === role);
+  const wire = (role) => (active === role ? "moving" : messageOf(role) ? "passed" : "");
+  const person = (role) => (
+    <Worker
+      key={role}
+      agent={find(room.team[role])}
+      role={role === "lead" ? "Lead" : roles[role].label}
+      message={messageOf(role)}
+      active={active === role}
+      idle={idle}
+    />
+  );
 
   return (
-    <Group title="Team map" value="Only these three can enter">
+    <Group title="Team map" value={<Status kind="none">Locked to these three</Status>}>
       <div className="map">
-        <Person agent={lead} role="Lead" state={state("lead")} />
         {["sender", "content"].map((role) => {
-          const agent = find(room.team[role]);
           const [tool] = roles[role].tools;
+          const { name, sign } = RECORDS[tool];
           return (
             <div key={role} className={`branch ${role}`}>
-              <Wire on={active === "lead"} bend={role === "sender" ? "down" : "up"} />
-              <Person agent={agent} role={roles[role].label} state={state(role)} />
-              <Wire on={active === role} />
-              <div className="node">
+              <div className={`node record ${active === role ? "active" : ""}`}>
                 <span aria-hidden="true" className="sign">
-                  {RECORDS[tool].sign}
+                  {sign}
                 </span>
                 <span>
-                  <strong>{RECORDS[tool].name}</strong>
-                  <small>Only {firstName(agent)}</small>
+                  <strong>{name}</strong>
+                  <small>Only {firstName(find(room.team[role]))}</small>
                 </span>
               </div>
+              <Wire state={wire(role)} />
+              {person(role)}
+              <Wire state={active === "lead" ? "moving" : messageOf("lead") ? "passed" : ""} bend={role === "sender" ? "down" : "up"} />
             </div>
           );
         })}
+        {person("lead")}
+        <Wire state={messageOf("lead") ? (result ? "passed" : working ? "moving" : "") : ""} />
+        <div className={`node outcome ${result ? "active" : ""}`}>
+          <small>Report</small>
+          {result ? (
+            <>
+              <strong className={result.report.risky ? "low" : "fine"}>{result.report.risky ? "High risk" : "Low risk"}</strong>
+              <small>{result.correct ? "Matches the answer key" : "Answer key disagrees"}</small>
+            </>
+          ) : (
+            idle
+          )}
+        </div>
       </div>
     </Group>
   );
 }
 
-const Person = ({ agent, role, state: [kind, text] }) => (
-  <a href={`#agent/${agent.id}`} className={`node ${kind === "warn" ? "active" : ""}`}>
-    <Face agent={agent} size={56} />
-    <span>
-      <strong>{agent.name}</strong>
-      <small>{role}</small>
-      <Status kind={kind}>{text}</Status>
-    </span>
-  </a>
-);
-
-// Drawn from right to left, because work moves toward the lead.
-function Wire({ on, bend }) {
-  const path = { down: "M60 50C26 50 34 100 0 100", up: "M60 50C26 50 34 0 0 0" }[bend] ?? "M60 50H0";
+function Worker({ agent, role, message, active, idle }) {
+  const model = message && (message.source === "saved" ? "saved sample" : message.source.split("/").at(-1));
   return (
-    <svg className="wire" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
+    <a href={`#agent/${agent.id}`} className={`node worker ${active ? "active" : ""} ${message ? "ready" : ""}`}>
+      <Face agent={agent} size={72} />
+      <span>
+        <strong>{agent.name}</strong>
+        <small>{role}</small>
+        {message && <Status kind="good">Signed</Status>}
+        {active && (
+          <Status kind="warn">
+            {role === "Lead" ? "Writing" : "Checking"} <Seconds />
+          </Status>
+        )}
+        {!message && !active && idle}
+      </span>
+      {model && <code className="model">{model}</code>}
+    </a>
+  );
+}
+
+function Wire({ state, bend }) {
+  const path = { down: "M0 50C34 50 26 100 60 100", up: "M0 50C34 50 26 0 60 0" }[bend] ?? "M0 50H60";
+  return (
+    <svg className={`wire ${state}`} viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
       <path d={path} />
-      {on && <path d={path} pathLength="120" className="beam" />}
+      {state === "moving" && <path d={path} pathLength="120" className="beam" />}
     </svg>
   );
 }
 
+// ---------- Report and marks ----------
+
+const Report = ({ result: { report, warning } }) => (
+  <Group title="Report">
+    {warning && (
+      <p role="alert" className="warning">
+        <strong>Warning.</strong> {warning}
+      </p>
+    )}
+    <div className="verdict">
+      <h2 className={report.risky ? "low" : "fine"}>{report.risky ? "High risk" : "Low risk"}</h2>
+      <p>{report.reason}</p>
+      <div>
+        <small>Next step</small>
+        <strong>{report.nextStep}</strong>
+      </div>
+    </div>
+  </Group>
+);
+
+// Why each agent got its mark, and what that did to its score.
+const ScoreCards = ({ team, find, roles }) => (
+  <section>
+    <div className="group-name">
+      <h2>Marks</h2>
+    </div>
+    <div className="score-cards">
+      {team.map(({ id, mark, tests, before, after }) => {
+        const agent = find(id);
+        return (
+          <article key={id} className="card score-card">
+            <a href={`#agent/${id}`} className="person">
+              <Face agent={agent} size={56} />
+              <span>
+                <strong>{agent.name}</strong>
+                <small>{roles[agent.role].label}</small>
+              </span>
+              <Mark value={mark} />
+            </a>
+            {tests ? (
+              <dl>
+                <Tests label="Scams caught" {...tests.scams} />
+                <Tests label="Safe ones passed" {...tests.safe} />
+              </dl>
+            ) : (
+              <p className="quiet">Its partners got too many tests wrong to judge it fairly.</p>
+            )}
+            <Move before={before} after={after} />
+          </article>
+        );
+      })}
+    </div>
+  </section>
+);
+
+// One square for each hidden test. A miss is an empty red one.
+const Tests = ({ label, right, total }) => (
+  <div>
+    <dt>{label}</dt>
+    <dd>
+      <span className="squares" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <i key={i} className={i < right ? "hit" : "miss"} />
+        ))}
+      </span>
+      {right} of {total}
+    </dd>
+  </div>
+);
+
+function Move({ before, after }) {
+  const up = after >= before;
+  return (
+    <div className="move">
+      <div className="spread">
+        <small>Proven score</small>
+        <span>
+          <span className="quiet">{before} to</span> <Score value={after} />{" "}
+          {after !== before && <Status kind={up ? "good" : "bad"}>{`${up ? "+" : ""}${after - before}`}</Status>}
+        </span>
+      </div>
+      <svg className="score-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 2H100" className="track" />
+        <path d={`M0 2H${Math.min(before, after)}`} className="proven" />
+        <path d={`M${Math.min(before, after)} 2H${Math.max(before, after)}`} className={up ? "gained" : "lost"} />
+      </svg>
+    </div>
+  );
+}
+
+// ---------- What they found ----------
+
+// The email on one side, the agents' comments on the other. What an agent points
+// at is marked in its own colour, in both places.
+function Evidence({ email, room, messages, find, roles }) {
+  const comments = messages.map((message) => {
+    const agent = find(message.from);
+    const finding = message.findings[room.jobEmailId];
+    // The lead repeats its partners, so only they mark the email.
+    const clues = message.role === "lead" ? [] : cluesIn(finding, email);
+    return { agent, message, finding, clues, color: PALETTES[agent.look][1] };
+  });
+  const colors = Object.fromEntries(comments.flatMap(({ clues, color }) => clues.map((clue) => [clue, color])));
+  const marked = (text) =>
+    splitByClues(text, Object.keys(colors)).map((part, i) =>
+      part.clue ? (
+        <mark key={i} style={{ "--ink": colors[part.clue] }}>
+          {part.text}
+        </mark>
+      ) : (
+        part.text
+      )
+    );
+
+  return (
+    <Group title="What they found" value={email.vendor}>
+      <div className="evidence">
+        <div className="mail">
+          <h3>{email.subject}</h3>
+          <dl>
+            <div>
+              <dt>From</dt>
+              <dd>{marked(email.from)}</dd>
+            </div>
+            <div>
+              <dt>Reply to</dt>
+              <dd>{marked(email.replyTo)}</dd>
+            </div>
+          </dl>
+          <p>{marked(email.body)}</p>
+        </div>
+        <ol className="thread">
+          {comments.map(({ agent, message, finding }) => (
+            <li key={message.role}>
+              <Face agent={agent} />
+              <div>
+                <div className="spread">
+                  <strong>{agent.name}</strong>
+                  <Status kind={finding.risky ? "bad" : "good"}>{finding.risky ? "Risky" : "Safe"}</Status>
+                </div>
+                {roles[message.role].tools.map((tool) => (
+                  <p key={tool} className="tool-step">
+                    <span aria-hidden="true">[x]</span> Looked up {RECORDS[tool].name.toLowerCase()}
+                  </p>
+                ))}
+                {message.role === "lead" && (
+                  <p className="tool-step">
+                    <span aria-hidden="true">[x]</span> Read both findings
+                  </p>
+                )}
+                <p>{marked(finding.reason)}</p>
+                <code title="The start of this agent's signature">signed {message.signature.slice(0, 10)}</code>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Group>
+  );
+}
+
+// ---------- Activity ----------
+
+// Sorts the log into the parts of a job, in the order they happened.
+function phasesOf(log, agents) {
+  const named = (text) => agents.filter((agent) => text.includes(agent.name));
+  const phases = [];
+  for (const line of log) {
+    const worker = named(line.who)[0];
+    const name =
+      line.step === "stop" ? "Stopped"
+      : line.step === "finish" ? (line.who === "Network" ? "Marks" : "Reviews")
+      : line.step !== "start" ? `${worker.name} worked`
+      : line.what === "Applied" ? "Applications"
+      : /^(Shortlisted|Turned down)/.test(line.what) ? "Shortlist"
+      : "Team";
+    let phase = phases.find((item) => item.name === name);
+    if (!phase) phases.push((phase = { name, lines: [], faces: new Set() }));
+    phase.lines.push(line);
+    const kept = name === "Shortlist" ? (line.what.startsWith("Shortlisted") ? named(line.what) : []) : [...named(line.who), ...(name === "Marks" || name === "Team" ? named(line.what) : [])];
+    kept.forEach((agent) => phase.faces.add(agent));
+  }
+  return phases;
+}
+
+function summaryOf({ name, lines }) {
+  const count = (pattern) => lines.filter((line) => pattern.test(line.what)).length;
+  if (name === "Applications") return `${lines.length} agents applied`;
+  if (name === "Shortlist") return `${count(/^Shortlisted/)} passed, ${count(/^Turned down/)} turned away`;
+  if (name === "Team") return lines.find((line) => /the lead$/.test(line.what))?.what ?? lines.at(-1).what;
+  if (name === "Reviews") return `${count(/stars$/)} reviews`;
+  if (name === "Marks") return `${count(/a mark of/)} agents marked`;
+  return lines.at(-1).what;
+}
+
 function Activity({ log, agents }) {
-  const [view, setView] = useState("plain");
-  const [all, setAll] = useState(false);
-  const newest = log.toReversed();
-  const named = (text) => agents.find((agent) => text.includes(agent.name));
+  const [view, setView] = useState("steps");
+  const phases = phasesOf(log, agents);
   return (
     <Group
       title="Activity"
-      value={<Choices label="Show as" value={view} onChange={setView} options={[["plain", "Plain"], ["terminal", "Terminal"]]} />}
+      value={<Choices label="Show as" value={view} onChange={setView} options={[["steps", "Steps"], ["terminal", "Terminal"]]} />}
     >
-      {view === "terminal" ? (
-        <Terminal lines={log} />
-      ) : (
-        <>
-          {(all ? newest : newest.slice(0, FEW)).map((line, i) => {
-            const from = named(line.who);
-            const to = named(line.what);
-            return (
-              <div key={newest.length - i} className="row person event">
-                <span className="faces">
-                  {from ? <Face agent={from} size={36} /> : <span className="face face-36 network">{line.who === "You" ? "you" : "n_"}</span>}
-                  {to && to !== from && <Face agent={to} size={36} />}
+      {view === "terminal" && <Terminal lines={log} />}
+      {view === "steps" &&
+        phases.map((phase) => (
+          <details key={phase.name} className="phase">
+            <summary>
+              <code aria-hidden="true">[x]</code>
+              <span>
+                <strong>{phase.name}</strong>
+                <small>{summaryOf(phase)}</small>
+              </span>
+              <span className="faces">
+                {[...phase.faces].map((agent) => (
+                  <Face key={agent.id} agent={agent} size={36} />
+                  ))}
                 </span>
-                <span>
-                  <strong>
-                    {line.who}: {line.what}
-                  </strong>
-                  <small>{line.why}</small>
-                </span>
-              </div>
-            );
-          })}
-          {log.length > FEW && !all && (
-            <button className="card-link" onClick={() => setAll(true)}>
-              Show all {log.length} steps
-            </button>
-          )}
-        </>
-      )}
+              </summary>
+              <ol>
+                {phase.lines.map((line, n) => (
+                  <li key={n}>
+                    <strong>
+                      {line.who}: {line.what}
+                    </strong>
+                    <small>{line.why}</small>
+                  </li>
+                ))}
+              </ol>
+            </details>
+        ))}
     </Group>
   );
 }

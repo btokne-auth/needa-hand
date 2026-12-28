@@ -56,3 +56,5 @@
   pass, and a browser run covered all screens, a full job, a job nobody can
   join, Stop, edited instructions, all attacks and phone width. Real models with
   edited instructions still need a live run.
+- task7c: the room's team map, marks, findings and activity were redone, and the
+  filler text was removed. Saved replies work on the live link. 47 tests pass.

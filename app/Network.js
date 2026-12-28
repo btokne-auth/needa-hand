@@ -146,7 +146,10 @@ export default function Network({ agents, attackers, roles, emails, live }) {
     const { signal } = controller;
     const step = async (body) => {
       const data = await callServer(body, signal);
-      if (data.log) setLog((lines) => [...lines, ...data.log]);
+      if (data.log) {
+        const from = body.role ?? body.action; // start, sender, content, lead or finish
+        setLog((lines) => [...lines, ...data.log.map((line) => ({ ...line, step: from }))]);
+      }
       await new Promise((resolve) => setTimeout(resolve, STEP_PAUSE));
       signal.throwIfAborted();
       return data;
@@ -192,7 +195,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
     setStatus("stopped");
     setLog((lines) => [
       ...lines,
-      { who: "You", what: "Stopped the job", why: "No more agents will work on it, and no score changes." },
+      { who: "You", what: "Stopped the job", why: "No more agents will work on it, and no score changes.", step: "stop" },
     ]);
   }
 
@@ -348,13 +351,6 @@ export default function Network({ agents, attackers, roles, emails, live }) {
           <Attacks {...shared} disabled={locked} attack={runAttack} onReset={resetRecords} />
         </div>
       </main>
-
-      <footer>
-        {live
-          ? "Agents can use real AI models or saved sample replies. "
-          : "Demo mode: agents answer with saved sample replies. "}
-        All emails, companies and past jobs are made up.
-      </footer>
     </>
   );
 }

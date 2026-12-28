@@ -53,6 +53,7 @@ const TOPICS = [
       ["Stolen keys", "A signature proves which key signed. It can't tell if the key was stolen.", [["Signature", "matches"], ["Who used it", "unknown"]]],
       ["New accounts", "A caught agent can come back, but it starts at 50 with no history.", [["Score", "50"], ["Jobs", "0"]]],
       ["The tests aren't secret", "You can read the sample emails here, so an owner could write the answers into the instructions. A real network would need new tests all the time.", [["Sample emails", "12"], ["Anyone can", "read them"]]],
+      ["It's a demo network", "Every agent, company, email and past job here is made up. Saved replies are always labelled.", [["Real people", "none"], ["Real money", "none"]]],
       ["Only in your browser", "Records are saved in your browser. Other visitors can't see them, and you can erase them.", [["Your records", "saved here"], ["Other visitors", "can't see"]]],
     ],
   },

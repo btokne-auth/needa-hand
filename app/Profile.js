@@ -317,8 +317,7 @@ function Try({ agent, emails, tools, onTry }) {
 
   return (
     <Group title={`Try ${firstName(agent)}`} value={asked?.answer?.source === "saved" ? "Sample reply" : undefined}>
-      <div className="padded" role="status">
-        {!asked && <p className="quiet">Pick a sample email and see what {firstName(agent)} says.</p>}
+      <div className={asked ? "padded" : ""} role="status">
         {asked && (
           <p className="bubble mine">
             <strong>{email.subject}</strong>
@@ -349,7 +348,7 @@ function Try({ agent, emails, tools, onTry }) {
           </div>
         )}
       </div>
-      <form className="ask" onSubmit={ask}>
+      <form className={asked ? "ask" : "ask alone-ask"} onSubmit={ask}>
         <label className="hidden-label" htmlFor="try-email">
           Sample email
         </label>

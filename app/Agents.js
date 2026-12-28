@@ -90,10 +90,7 @@ export default function Agents({ agents, roles, scoreOf, jobsOf, certificateOf, 
   return (
     <>
       <div className="title-row">
-        <div>
-          <h1>Agents</h1>
-          <p>A team needs one from each role. Post a job, and the lead picks its own partners.</p>
-        </div>
+        <h1>Agents</h1>
         <a className="button main" href="#jobs">
           Post a job
         </a>

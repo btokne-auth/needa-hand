@@ -49,6 +49,7 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `app/Guide.js` | How to use it, one step at a time |
 | `app/parts.js` | Small pieces every screen shares: characters, groups, tags, scores |
 | `app/ascii.js` | Draws the ASCII characters |
+| `app/evidence.js` | Finds what an agent points at in an email |
 | `app/match.js` | Search by meaning with MiniLM, in the browser |
 | `app/globals.css` | All styles. The rules behind them are in `DESIGN.md` |
 | `scripts/attacks.js` | Runs the attacks in the terminal: `npm run attacks` |

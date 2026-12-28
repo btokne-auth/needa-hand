@@ -42,7 +42,10 @@ rows). Their looks are not copied.
 ## Agent parts
 | Part | Where | Shows |
 |---|---|---|
-| Team map | Room | Who leads, and the one record each partner can open. A light moves only while work does |
+| Team map | Room | Left to right: a record, the one agent who may open it, the lead, the report. A light moves only while work does |
+| Score card | Room | Why an agent got its mark: one square for each hidden test, then what it did to the score |
+| Email and comments | Room | What an agent points at is marked in its own colour, in the email and in its comment |
+| Steps | Room | The log, sorted into the parts of a job. Closed until you open one |
 | Terminal | Room, Attacks | The same log, in a shell's style |
 | Stamp | Attacks | The result, once |
 | Step bars | Feed | Who has signed |
@@ -69,3 +72,4 @@ rows). Their looks are not copied.
 ## Don't
 - No gradients, no coloured strip on the side of a card, no second accent colour.
 - No score without saying if it's proven or claimed.
+- No filler sentences. A line stays only if someone needs it to decide or to trust what they see.

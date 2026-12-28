@@ -20,3 +20,4 @@ bottom. Part of the submission.
 | 2026-12-28 | Built the Feed, Agents and Profile screens | It picked Gemma for Bree, which answered 404 on the live link | Bree uses Muse Ember |
 | 2026-12-28 | Laid out the profile numbers | A bare "100" beside a job didn't say what it measured | Had every number labelled: marks out of 100, column headings, and how much each job moved the score |
 | 2026-12-28 | Built editable instructions | In demo mode a rewritten agent could earn a certificate from saved replies that never read the new words. The AI found this in its own check | Demo mode now refuses that test, and a certificate only counts for the words it was earned with |
+| 2026-12-28 | Built the job room | The marks, the team map, the findings and the activity were only lists, and short descriptions filled empty space | Had the four parts redone: score cards that explain each mark, a live map, the email with the evidence marked, and steps you can open. Removed the filler |
