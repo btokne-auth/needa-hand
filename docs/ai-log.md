@@ -14,3 +14,4 @@ bottom. Part of the submission.
 | 2026-12-28 | Connected the real models | It first planned key names that didn't match the ones I made | Kept my names and had the code match them |
 | 2026-12-28 | Picked models for the agents | It planned to use Muse Ember for two agents | Asked for more variety. Each agent now has a different free model |
 | 2026-12-28 | Built the three attacks and their defences | Its first version let the fake reviewer's score go up, and took points from the lead for a partner's bad work | It found both by running the attacks, and fixed them. I named two of the attackers after its first ideas didn't fit |
+| 2026-12-28 | Built search by meaning and certificate tests | Its first version ranked Paige, the least reliable agent, first for "Is this invoice a scam?" because of her headline | It caught this while testing. Results now count the proven score too |

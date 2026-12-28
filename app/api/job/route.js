@@ -1,18 +1,20 @@
 import { runAttack } from "../../../lib/attacks.js";
-import { JobError, doWork, finishJob, startJob, trustedRecords } from "../../../lib/job.js";
+import { JobError, certify, doWork, finishJob, startJob, trustedRecords } from "../../../lib/job.js";
 
 export const maxDuration = 60; // seconds, enough for a model and its backup
 
 const MAX_BODY = 500_000; // characters
 
+const caller = (request) => ({
+  visitor: request.headers.get("x-forwarded-for") ?? "local",
+  signal: request.signal,
+});
+
 const ACTIONS = {
   check: ({ records }) => ({ count: trustedRecords(records).length }),
   start: ({ form, records }) => startJob(form, records),
-  work: ({ room, role, messages }, request) =>
-    doWork(room, role, messages, {
-      visitor: request.headers.get("x-forwarded-for") ?? "local",
-      signal: request.signal,
-    }),
+  work: ({ room, role, messages }, request) => doWork(room, role, messages, caller(request)),
+  certify: ({ agentId, records }, request) => certify(agentId, records, caller(request)),
   attack: ({ name, records }) => runAttack(name, records),
   finish: ({ room, messages, records }) => finishJob(room, messages, records),
 };

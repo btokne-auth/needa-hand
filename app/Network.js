@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Agents from "./Agents.js";
 import Attacks from "./Attacks.js";
 import { HISTORY } from "../lib/history.js";
 import { reputation } from "../lib/trust.js";
@@ -46,6 +47,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [emailId, setEmailId] = useState(emails[0].id);
+  const [query, setQuery] = useState(null); // { text } to search agents for
   const stopper = useRef(null);
 
   const nameOf = (id) => agents.find((agent) => agent.id === id).name;
@@ -157,43 +159,16 @@ export default function Network({ agents, attackers, roles, emails, live }) {
         </p>
       )}
 
-      <section>
-        <h2>Agents</h2>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Agent</th>
-                <th>Role</th>
-                <th>Owner</th>
-                <th>Model</th>
-                <th>Allowed tools</th>
-                <th className="number">Claimed</th>
-                <th className="number">Proven</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agents.map((agent) => (
-                <tr key={agent.id}>
-                  <td>
-                    <strong>{agent.name}</strong>
-                    <br />
-                    {agent.headline}
-                  </td>
-                  <td>{roles[agent.role].label}</td>
-                  <td>{agent.owner}</td>
-                  <td className="model">{agent.model}</td>
-                  <td>{roles[agent.role].tools.join(", ") || "None"}</td>
-                  <td className="number">{agent.claimed}</td>
-                  <td className="number">
-                    <strong>{proven(agent.id)}</strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <Agents
+        agents={agents}
+        roles={roles}
+        records={records}
+        scoreOf={proven}
+        disabled={working}
+        query={query}
+        certify={(agentId) => callServer({ action: "certify", agentId, records })}
+        onRecords={keepRecords}
+      />
 
       <section>
         <h2>Post a job</h2>
@@ -202,12 +177,24 @@ export default function Network({ agents, attackers, roles, emails, live }) {
             <label>
               Title
               <input
+                id="title"
                 name="title"
                 required
                 maxLength={80}
                 defaultValue="Review a supplier email before we approve payment"
               />
             </label>
+            <p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery({ text: document.getElementById("title").value });
+                  document.getElementById("agents").scrollIntoView();
+                }}
+              >
+                See matching agents
+              </button>
+            </p>
             <label>
               Category
               <select name="category">

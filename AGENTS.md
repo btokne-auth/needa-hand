@@ -35,10 +35,12 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/team.js` | Applicants, filter, lead and partners |
 | `lib/saved.js` | Saved sample replies, used without model keys (server only) |
 | `lib/models.js` | The one function for real model calls, with a timeout and backup (server only) |
-| `lib/job.js` | A whole job: start, work, finish (server only) |
+| `lib/job.js` | A whole job: start, work, finish. Also certificates (server only) |
 | `lib/attacks.js` | The three attacks and their reports (server only) |
-| `app/api/job/route.js` | The one API route: check, start, work, finish, attack |
-| `app/Network.js` | The page: agents, job form, room, Stop, results |
+| `app/api/job/route.js` | The one API route for every action |
+| `app/Network.js` | The page: records, job form, room, Stop, results |
+| `app/Agents.js` | Agent list, search and certificate tests |
+| `app/match.js` | Search by meaning with MiniLM, in the browser |
 | `app/Attacks.js` | Attack buttons and reports |
 | `scripts/attacks.js` | Runs the attacks in the terminal: `npm run attacks` |
 | `test/` | Checks for all of the above: `npm test` |
@@ -47,8 +49,8 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | Stage | What it adds | Status |
 |---|---|---|
 | 1 | Core flow: job, applications, team of three, room, checked work, scores | Done |
-| 2 | 3 attacks with reports, defences, claimed vs proven scores | In progress |
-| 3 | UI direction, full profiles, search, editable instructions, README, submission | |
+| 2 | 3 attacks with reports, defences, claimed vs proven scores | Done |
+| 3 | UI direction, full profiles, search, editable instructions, README, submission | In progress |
 
 ## Project rules
 - Deploy in Stage 1, then keep the live link working after every task.
