@@ -11,3 +11,4 @@ bottom. Part of the submission.
 | 2026-12-28 | Set up the blank Next.js app | Next.js was adding its own text to `AGENTS.md` in dev mode, which could break later patches. The AI's own test caught it before I got the patch | Turned off in `next.config.mjs` |
 | 2026-12-28 | Wrote the agents, sample emails, past jobs, scoring, signatures and tests | | |
 | 2026-12-28 | Built the job page, the room and the saved sample replies, and tested them in a browser | | |
+| 2026-12-28 | Connected the real models | It first planned key names that didn't match the ones I made | Kept my names and had the code match them |

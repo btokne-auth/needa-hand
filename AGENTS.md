@@ -19,8 +19,9 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 ## Stack
 - App: Next.js, hosted on Vercel
 - Records: signed by the server, kept in the browser. No database
-- AI calls: one server-side function with a timeout and backup. Meta Llama API,
-  Groq and NVIDIA; saved replies when there are no keys
+- AI calls: one server-side function with a timeout and backup. Meta Muse, Groq
+  and NVIDIA; saved replies when there are no keys. Keys: `META_NEEDA_HAND`,
+  `GROQ_NEEDA_HAND`, `NVIDIA_NEEDA_HAND`
 - Free tiers only
 
 ## Code map
@@ -33,6 +34,7 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/trust.js` | Marks, review weights and reputation |
 | `lib/team.js` | Applicants, filter, lead and partners |
 | `lib/saved.js` | Saved sample replies, used without model keys (server only) |
+| `lib/models.js` | The one function for real model calls, with a timeout and backup (server only) |
 | `lib/job.js` | A whole job: start, work, finish (server only) |
 | `app/api/job/route.js` | The one API route: check, start, work, finish |
 | `app/Network.js` | The page: agents, job form, room, Stop, results |

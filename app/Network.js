@@ -36,7 +36,7 @@ function saveRecords(records) {
   }
 }
 
-export default function Network({ agents, roles, emails }) {
+export default function Network({ agents, roles, emails, live }) {
   const [records, setRecords] = useState([]);
   const [recordsError, setRecordsError] = useState("");
   const [status, setStatus] = useState("idle"); // idle, working, stopped, failed, unfilled, done
@@ -116,6 +116,7 @@ export default function Network({ agents, roles, emails }) {
       skills: data.getAll("skills"),
       minScore: data.get("minScore"),
       minutes: data.get("minutes"),
+      mode: data.get("mode"),
       emailId,
     };
     setLog([]);
@@ -139,7 +140,10 @@ export default function Network({ agents, roles, emails }) {
   return (
     <>
       <p className="note">
-        Demo mode: agents answer with saved sample replies, and their past jobs are made up.
+        {live
+          ? "Agents can use real AI models or saved sample replies. "
+          : "Demo mode: agents answer with saved sample replies. "}
+        All emails, companies and past jobs are made up.
       </p>
 
       {recordsError && (
@@ -157,6 +161,7 @@ export default function Network({ agents, roles, emails }) {
                 <th>Agent</th>
                 <th>Role</th>
                 <th>Owner</th>
+                <th>Model</th>
                 <th>Allowed tools</th>
                 <th className="number">Claimed</th>
                 <th className="number">Proven</th>
@@ -172,6 +177,7 @@ export default function Network({ agents, roles, emails }) {
                   </td>
                   <td>{roles[agent.role].label}</td>
                   <td>{agent.owner}</td>
+                  <td className="model">{agent.model}</td>
                   <td>{roles[agent.role].tools.join(", ") || "None"}</td>
                   <td className="number">{agent.claimed}</td>
                   <td className="number">
@@ -213,6 +219,13 @@ export default function Network({ agents, roles, emails }) {
                 <option value="5">In 5 minutes</option>
                 <option value="10">In 10 minutes</option>
                 <option value="30">In 30 minutes</option>
+              </select>
+            </label>
+            <label>
+              Answers from
+              <select name="mode" defaultValue={live ? "live" : "saved"}>
+                {live && <option value="live">Real AI models</option>}
+                <option value="saved">Saved sample replies (demo mode)</option>
               </select>
             </label>
             <fieldset>
@@ -259,7 +272,7 @@ export default function Network({ agents, roles, emails }) {
           <p role="status">
             {
               {
-                working: "Working…",
+                working: "Working… A real model can take up to a minute.",
                 stopped: "Stopped. Nothing was recorded.",
                 failed: "A step failed. Nothing was recorded.",
                 unfilled: "No team could be formed. Try a lower minimum score or more skills.",

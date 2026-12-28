@@ -2,7 +2,7 @@
 
 ## Now
 - **Stage:** 1, core flow
-- **Current task:** task4, real model calls with a timeout, backup and saved replies
+- **Current task:** Stage 2, task5: the three attacks
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -33,4 +33,7 @@
   Nothing on screen yet.
 - task3: job page, room, Stop, results and signed records, with saved replies.
   18 tests pass, and a browser run covered finish, stop, retry, changed
-  records and phone width. Still to check on the live link.
+  records and phone width. Works on the live link, Stop
+  included.
+- task4: real models with a timeout, a backup and an hourly limit. Tested with
+  fake replies only; the real models still need a run on the live link.

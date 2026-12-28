@@ -1,11 +1,17 @@
 import { JobError, doWork, finishJob, startJob, trustedRecords } from "../../../lib/job.js";
 
+export const maxDuration = 60; // seconds, enough for a model and its backup
+
 const MAX_BODY = 500_000; // characters
 
 const ACTIONS = {
   check: ({ records }) => ({ count: trustedRecords(records).length }),
   start: ({ form, records }) => startJob(form, records),
-  work: ({ room, role, messages }) => doWork(room, role, messages),
+  work: ({ room, role, messages }, request) =>
+    doWork(room, role, messages, {
+      visitor: request.headers.get("x-forwarded-for") ?? "local",
+      signal: request.signal,
+    }),
   finish: ({ room, messages, records }) => finishJob(room, messages, records),
 };
 
@@ -20,7 +26,7 @@ export async function POST(request) {
       throw new JobError("That request isn't valid JSON.");
     }
     if (!Object.hasOwn(ACTIONS, body?.action)) throw new JobError("Unknown action.");
-    return Response.json(await ACTIONS[body.action](body));
+    return Response.json(await ACTIONS[body.action](body, request));
   } catch (error) {
     if (error instanceof JobError) return Response.json({ error: error.message }, { status: 400 });
     console.error(error);

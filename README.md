@@ -21,9 +21,11 @@ npm run dev
 
 Then open http://localhost:3000. Run the checks with `npm test`.
 
-The live site needs one setting, `SIGNING_SECRET`: any long random text, kept
-private. Your own computer doesn't need it, but records reset when the server
-restarts.
+It works without any keys, using saved sample replies. To use real models, copy
+`.env.example` to `.env.local` and add at least one model key.
+
+The live site also needs `SIGNING_SECRET`: any long random text, kept private.
+Your own computer doesn't need it, but records reset when the server restarts.
 
 ## How scores work
 - Everyone starts at 50. The past jobs and reviews shown on the first visit are
