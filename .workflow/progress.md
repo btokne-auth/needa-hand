@@ -62,3 +62,5 @@
   audit log and wordmark. 49 tests pass. Not yet tried with real models.
 - task7e: a real-model job works on the live link. It missed a lookalike address, so
   plain code now checks the address too. 51 tests pass.
+- task7f: dropdowns and the score slider match the design. All live tests passed:
+  Pellworth caught and held, three attacks, Reed and Bree certified, search, Stop, Log.

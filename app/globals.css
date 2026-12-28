@@ -493,11 +493,102 @@ select {
 }
 
 input[type="range"] {
+  appearance: none;
   height: 28px;
   padding: 0;
   border: 0;
   background: none;
-  accent-color: var(--text);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--control);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--control);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* Our own arrow. Older browsers keep their own list, in our colours. */
+select {
+  appearance: none;
+  padding-right: 36px;
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a1a1aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+option {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Newer ones let the page draw the whole list. Phones keep their own picker. */
+@media (min-width: 701px) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    overflow: clip;
+    overflow-clip-margin: content-box;
+    white-space: nowrap;
+  }
+
+  select::picker-icon {
+    display: none;
+  }
+
+  ::picker(select) {
+    margin: 6px 0;
+    padding: 6px;
+    border: 1px solid var(--control);
+    border-radius: 14px;
+    background: var(--raised);
+    box-shadow: 0 16px 40px #000a;
+  }
+
+  option {
+    gap: 16px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: none;
+  }
+
+  option:is(:hover, :focus) {
+    background: var(--control);
+    outline: 0;
+  }
+
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+    content: "[x]";
+    font: 700 13px var(--mono), monospace;
+    color: var(--good);
+  }
 }
 
 input[type="checkbox"] {

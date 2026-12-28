@@ -69,6 +69,7 @@ rows). Their looks are not copied.
 - White means the main action or what's picked. One white button on a screen.
 - Geist for text, Geist Mono for code and signs. Sentence case.
 - Page 1240 px wide. Cards have 16 px corners and thin, quiet lines.
+- Dropdowns use our own list on a computer, and the phone's own picker on a phone.
 - The field in use gets a soft ring, never the browser's thick one.
 
 ## Motion
