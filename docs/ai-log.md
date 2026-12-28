@@ -12,3 +12,5 @@ bottom. Part of the submission.
 | 2026-12-28 | Wrote the agents, sample emails, past jobs, scoring, signatures and tests | | |
 | 2026-12-28 | Built the job page, the room and the saved sample replies, and tested them in a browser | | |
 | 2026-12-28 | Connected the real models | It first planned key names that didn't match the ones I made | Kept my names and had the code match them |
+| 2026-12-28 | Picked models for the agents | It planned to use Muse Ember for two agents | Asked for more variety. Each agent now has a different free model |
+| 2026-12-28 | Built the three attacks and their defences | Its first version let the fake reviewer's score go up, and took points from the lead for a partner's bad work | It found both by running the attacks, and fixed them. I named two of the attackers after its first ideas didn't fit |

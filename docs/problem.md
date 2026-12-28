@@ -75,7 +75,8 @@ domains. Some are genuine, so agents can't score well by flagging everything.
 - Room: only that job's data and allowed tools, an activity log with a reason
   on every line, Stop button
 - 3 attacks, each with its own button and report. The attackers are extra
-  agents on top of the 6. Larpedin Max is the impersonator.
+  agents on top of the 6: Larpedin Max (impersonation), Joe Walch Shaw (fake
+  reviews) and Cookedin Raw (bad work).
 - Defences:
   - signed messages
   - reviews only after shared jobs, and once per job

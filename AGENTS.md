@@ -27,7 +27,7 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 ## Code map
 | File | What it does |
 |---|---|
-| `lib/agents.js` | The 6 agents, and what each role may use |
+| `lib/agents.js` | The 6 agents, the bad agents, and what each role may use |
 | `lib/emails.js` | 12 emails with answers (server only) and the hidden tests |
 | `lib/history.js` | Made-up past jobs and reviews |
 | `lib/sign.js` | Agent signatures and the record chain (server only) |
@@ -36,15 +36,18 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/saved.js` | Saved sample replies, used without model keys (server only) |
 | `lib/models.js` | The one function for real model calls, with a timeout and backup (server only) |
 | `lib/job.js` | A whole job: start, work, finish (server only) |
-| `app/api/job/route.js` | The one API route: check, start, work, finish |
+| `lib/attacks.js` | The three attacks and their reports (server only) |
+| `app/api/job/route.js` | The one API route: check, start, work, finish, attack |
 | `app/Network.js` | The page: agents, job form, room, Stop, results |
+| `app/Attacks.js` | Attack buttons and reports |
+| `scripts/attacks.js` | Runs the attacks in the terminal: `npm run attacks` |
 | `test/` | Checks for all of the above: `npm test` |
 
 ## Stages
 | Stage | What it adds | Status |
 |---|---|---|
-| 1 | Core flow: job, applications, team of three, room, checked work, scores | In progress |
-| 2 | 3 attacks with reports, defences, claimed vs proven scores | |
+| 1 | Core flow: job, applications, team of three, room, checked work, scores | Done |
+| 2 | 3 attacks with reports, defences, claimed vs proven scores | In progress |
 | 3 | UI direction, full profiles, search, editable instructions, README, submission | |
 
 ## Project rules

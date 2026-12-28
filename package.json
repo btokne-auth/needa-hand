@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test"
+    "test": "node --test",
+    "attacks": "node scripts/attacks.js"
   },
   "dependencies": {
     "next": "^16.5.3",

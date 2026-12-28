@@ -91,3 +91,24 @@ button {
 .log li {
   margin-bottom: 0.75rem;
 }
+
+.attacks {
+  padding: 0;
+  list-style: none;
+}
+
+.attacks li {
+  margin-bottom: 1.5rem;
+}
+
+.attacks button {
+  margin-top: 0.5rem;
+}
+
+dt {
+  font-weight: bold;
+}
+
+dd {
+  margin: 0 0 1rem;
+}

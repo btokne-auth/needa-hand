@@ -1,8 +1,8 @@
 # Progress: Needa Hand
 
 ## Now
-- **Stage:** 1, core flow
-- **Current task:** Stage 2, task5: the three attacks
+- **Stage:** 2, attacks and defences
+- **Current task:** task6, MiniLM matching and agent search
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -35,5 +35,7 @@
   18 tests pass, and a browser run covered finish, stop, retry, changed
   records and phone width. Works on the live link, Stop
   included.
-- task4: real models with a timeout, a backup and an hourly limit. Tested with
-  fake replies only; the real models still need a run on the live link.
+- task4: real models with a timeout, a backup and an hourly limit. Meta, Groq
+  and NVIDIA all answered on the live link.
+- task5: three attacks with buttons, reports and `npm run attacks`. Six agents
+  now use six models; GLM, Kimi and Inkling still need a live run.

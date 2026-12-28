@@ -1,3 +1,4 @@
+import { runAttack } from "../../../lib/attacks.js";
 import { JobError, doWork, finishJob, startJob, trustedRecords } from "../../../lib/job.js";
 
 export const maxDuration = 60; // seconds, enough for a model and its backup
@@ -12,6 +13,7 @@ const ACTIONS = {
       visitor: request.headers.get("x-forwarded-for") ?? "local",
       signal: request.signal,
     }),
+  attack: ({ name, records }) => runAttack(name, records),
   finish: ({ room, messages, records }) => finishJob(room, messages, records),
 };
 

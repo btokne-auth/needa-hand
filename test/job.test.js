@@ -85,6 +85,22 @@ test("work signed by someone else, or for another job, is refused", async () => 
   await assert.rejects(doWork(room, "lead", []), /missing/);
 });
 
+test("the lead isn't blamed for a partner's bad work, and the report gets a warning", async () => {
+  const { room } = startJob({ ...form, emailId: "e03" }, []);
+  const messages = await work(room);
+  const { signature, ...data } = messages[1];
+  const safe = Object.fromEntries(room.emailIds.map((id) => [id, { risky: false, reason: "Fine" }]));
+  messages[1] = signAs("reed-fuller", { ...data, findings: safe });
+  messages[2] = (await doWork(room, "lead", messages.slice(0, 2))).message;
+  const { result } = finishJob(room, messages, []);
+  const [, reed, summer] = result.team;
+  assert.equal(reed.mark, 0);
+  assert.ok(reed.after < reed.before);
+  assert.ok(summer.mark === null || summer.mark === 100);
+  assert.match(result.warning, /Reed Fuller/);
+  assert.equal(result.correct, false);
+});
+
 test("a review must be signed by the agent it names", () => {
   const review = { type: "review", from: "reed-fuller", to: "dom-ainsley", jobId: "h7", stars: 5, text: "Good" };
   assert.throws(() => addReview([], signAs("larpedin-max", review)), /wasn't signed/);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Attacks from "./Attacks.js";
 import { HISTORY } from "../lib/history.js";
 import { reputation } from "../lib/trust.js";
 
@@ -36,7 +37,7 @@ function saveRecords(records) {
   }
 }
 
-export default function Network({ agents, roles, emails, live }) {
+export default function Network({ agents, attackers, roles, emails, live }) {
   const [records, setRecords] = useState([]);
   const [recordsError, setRecordsError] = useState("");
   const [status, setStatus] = useState("idle"); // idle, working, stopped, failed, unfilled, done
@@ -48,7 +49,8 @@ export default function Network({ agents, roles, emails, live }) {
   const stopper = useRef(null);
 
   const nameOf = (id) => agents.find((agent) => agent.id === id).name;
-  const owners = Object.fromEntries(agents.map((agent) => [agent.id, agent.owner]));
+  const everyone = [...agents, ...attackers];
+  const owners = Object.fromEntries(everyone.map((agent) => [agent.id, agent.owner]));
   const proven = (id) => reputation(id, [...HISTORY, ...records], owners).score;
 
   // Check the saved records with the server before trusting them.
@@ -60,9 +62,13 @@ export default function Network({ agents, roles, emails, live }) {
       .catch((problem) => setRecordsError(problem.message));
   }, []);
 
+  function keepRecords(newRecords) {
+    setRecords(newRecords);
+    saveRecords(newRecords);
+  }
+
   function resetRecords() {
-    saveRecords([]);
-    setRecords([]);
+    keepRecords([]);
     setRecordsError("");
   }
 
@@ -97,8 +103,7 @@ export default function Network({ agents, roles, emails, live }) {
         setJob(current);
       }
       const done = await step({ action: "finish", ...current, records });
-      setRecords(done.records);
-      saveRecords(done.records);
+      keepRecords(done.records);
       setResult(done.result);
       setStatus("done");
     } catch (problem) {
@@ -290,6 +295,11 @@ export default function Network({ agents, roles, emails, live }) {
 
           {result && (
             <>
+              {result.warning && (
+                <p role="alert" className="note">
+                  <strong>Warning:</strong> {result.warning}
+                </p>
+              )}
               <h3>Report: {result.report.risky ? "high risk" : "low risk"}</h3>
               <p>{result.report.reason}</p>
               <p>
@@ -314,7 +324,7 @@ export default function Network({ agents, roles, emails, live }) {
                     {result.team.map((member) => (
                       <tr key={member.id}>
                         <td>{nameOf(member.id)}</td>
-                        <td className="number">{member.mark}</td>
+                        <td className="number">{member.mark ?? "Not marked"}</td>
                         <td className="number">{member.before}</td>
                         <td className="number">{member.after}</td>
                       </tr>
@@ -337,6 +347,15 @@ export default function Network({ agents, roles, emails, live }) {
           </ol>
         </section>
       )}
+
+      <Attacks
+        attackers={attackers}
+        scoreOf={proven}
+        disabled={working}
+        attack={(name) => callServer({ action: "attack", name, records })}
+        onRecords={keepRecords}
+        onReset={resetRecords}
+      />
     </>
   );
 }
