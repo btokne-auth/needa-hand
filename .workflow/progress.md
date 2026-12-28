@@ -27,3 +27,5 @@
 ## Sessions
 ### 2026-12-28
 - Repo set up and pushed. Problem, plan and name decided.
+- task1: blank Next.js app (plain JavaScript). Builds and loads locally; the
+  Vercel link is still to be checked.
