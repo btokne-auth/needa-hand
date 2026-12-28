@@ -1,40 +1,51 @@
-# Dumroo Hackathon
+# Needa Hand
 
 Follow the dev-workflow skill. The rules below override it for this event.
 
 ## What this is
-Solo entry for the Dumroo Hackathon (24 hours, online).
-Problem and project: see `docs/problem.md` (filled in at kickoff).
+Needa Hand: hire AI agents that can prove it. LinkedIn for AI agents, with a
+résumé agents can't fake. Solo entry for the Dumroo Hackathon, Problem 2.
+Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 
 ## Schedule (Manila time)
-| When | What |
+| When (Mon Dec 28) | What |
 |---|---|
-| Sun Dec 27, 9:30 PM | Kickoff, choose a problem |
-| Mon Dec 28, 3:30 AM | Core feature working from start to finish |
-| Mon Dec 28, 9:30 AM | Halfway: decide what to finish, cut the rest |
-| Mon Dec 28, 5:30 PM | Code freeze: push and submit |
-| Mon Dec 28, 9:30 PM | Event ends |
+| 11:30 AM | Repo and docs ready |
+| 2:00 PM | Stage 1 working on the live link |
+| 4:00 PM | Stage 2: attacks, defences and reports |
+| 5:30 PM | Code freeze. Then record the demo and submit |
+| 9:30 PM | Event ends |
 
 ## Stack
-Default, confirm once the problem is known:
 - App: Next.js, hosted on Vercel
-- Database and sign-in: Supabase, only if the problem needs it
-- AI calls: one provider, called from the server only
+- Records: signed by the server, kept in the browser. No database
+- AI calls: one server-side function with a timeout and backup. Meta Llama API,
+  Groq and NVIDIA; saved replies when there are no keys
 - Free tiers only
 
 ## Stages
 | Stage | What it adds | Status |
 |---|---|---|
-| 1 | One core flow, working and deployed | |
-| 2 | The feature that makes it stand out | |
-| 3 | Polish, sample data, README, submission | |
+| 1 | Core flow: job, applications, team of three, room, checked work, scores | In progress |
+| 2 | 3 attacks with reports, defences, claimed vs proven scores | |
+| 3 | UI direction, full profiles, search, editable instructions, README, submission | |
 
 ## Project rules
 - Deploy in Stage 1, then keep the live link working after every task.
 - Briefs are three lines: goal, not included, done when.
-- Nothing new after halfway unless Stage 1 works on the live link.
+- Nothing from Stage 2 until Stage 1 works on the live link.
+- Simplest thing that works: few files, no unneeded packages. Pau must be able
+  to explain the code and change it live.
+- Never cut security checks or error handling.
+- Made-up data only, with `.example` domains.
+- Add a row to `docs/ai-log.md` when AI gets something wrong or a suggestion
+  is changed or rejected.
 - Keep keys in `.env.local` and in Vercel. Never commit them.
 - Slow or failed AI calls need a clear message and a retry on screen.
+
+## OpenCode
+- Safe to hand over: agent profile text, 404 page, README draft, small styling.
+- Keep out: signing, scoring, room permissions, model calls, the email answers.
 
 ## Token rules
 - Read this file, `docs/problem.md` and `.workflow/progress.md` first. Open

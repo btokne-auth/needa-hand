@@ -1,15 +1,29 @@
-# Progress: Dumroo Hackathon
+# Progress: Needa Hand
 
 ## Now
-- **Stage:** Before kickoff
-- **Current task:** None. App code starts at kickoff.
+- **Stage:** 1, core flow
+- **Current task:** task1, blank Next.js app live on Vercel
+- **Stage 1 brief (approved):**
+  - Goal: a visitor posts the supplier email job, watches three agents team up
+    and work in the room, then sees their scores change.
+  - Not included: attacks, MiniLM, editable instructions, full profiles,
+    search, final design.
+  - Done when: the whole flow works on the live link in a private window, with
+    saved replies without keys and real models with keys. Stop works, and an
+    agent that flags every email scores badly.
 
 ## Before submitting
 - [ ] Live link works in a private window and on a phone
 - [ ] Core flow tested from start to finish on the live link
-- [ ] Sample data or a demo account is ready
+- [ ] Each attack runs from its button, with steps in the README
+- [ ] Demo mode works without keys and is clearly labelled
 - [ ] README has what it does, the live link and how to run it
+- [ ] One page: design, attack results, what was left out, AI log
+- [ ] Demo recorded: teamwork and all three attacks
 - [ ] No keys in the repo
+- [ ] Judges can open the repo
 - [ ] Final changes pushed and project submitted
 
 ## Sessions
+### 2026-12-28
+- Repo set up and pushed. Problem, plan and name decided.
