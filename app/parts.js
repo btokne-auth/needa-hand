@@ -102,6 +102,12 @@ export function Choices({ label, options, value, onChange }) {
 // ---------- Tags ----------
 
 // Every skill has its own sign.
+export const PROVIDERS = { meta: "Meta", groq: "Groq", nvidia: "NVIDIA" };
+// What each tool opens, in plain words.
+export const RECORDS = {
+  vendor_domain: { name: "Sender records", sign: "@" },
+  vendor_bank: { name: "Bank details", sign: "$" },
+};
 const SIGNS = {
   "sender checks": "@",
   "link checks": "//",
@@ -143,8 +149,49 @@ export const ScoreBar = ({ proven, claimed }) => (
   </svg>
 );
 
-export const Score = ({ value, className = "" }) => (
-  <span className={`score ${value < 40 ? "low" : ""} ${className}`}>{value}</span>
+export const Score = ({ value }) => <span className={value < 40 ? "score low" : "score"}>{value}</span>;
+
+// How one job went, always shown out of 100.
+export const Mark = ({ value }) =>
+  value === null ? (
+    <small>Not marked</small>
+  ) : (
+    <span className="mark">
+      <Score value={value} />
+      <small>/100</small>
+    </span>
+  );
+
+export const ScoreCell = ({ proven, claimed }) => (
+  <span className="score-cell">
+    <span className="spread">
+      <Score value={proven} />
+      <small>claims {claimed}</small>
+    </span>
+    <ScoreBar proven={proven} claimed={claimed} />
+  </span>
+);
+
+// Where a score went, and by how much.
+export const Change = ({ before, after }) => (
+  <span className="change">
+    <Score value={after} />
+    <small>{after === before ? "no change" : `${after > before ? "+" : ""}${after - before}`}</small>
+  </span>
+);
+
+// ---------- Logs ----------
+
+// lines = [{ who, what, why }]. Bad agents are shown in red.
+export const Terminal = ({ lines, bad = [] }) => (
+  <ol className="terminal">
+    {lines.map((line, i) => (
+      <li key={i}>
+        <b className={bad.includes(line.who) ? "low" : undefined}>{line.who.toLowerCase().replaceAll(" ", "-")}$</b> {line.what}
+        <span>{line.why}</span>
+      </li>
+    ))}
+  </ol>
 );
 
 // ---------- Text ----------

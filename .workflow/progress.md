@@ -2,8 +2,7 @@
 
 ## Now
 - **Stage:** 3, design, profiles and submission
-- **Current task:** task7b, the design for Jobs, Attacks, agent settings, the
-  guide and trying an agent
+- **Current task:** submission: live checks, one-page write-up, demo video
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -52,3 +51,8 @@
   browser run covered filters, a job, Stop, tests, all three attacks, changed
   records and phone width. The real search model was not rerun, because its
   code didn't change.
+- task7b: job room with a team map, attacks with a reveal and a log, agent
+  settings, Try box, guide, phone layout. Every number now has a label. 44 tests
+  pass, and a browser run covered all screens, a full job, a job nobody can
+  join, Stop, edited instructions, all attacks and phone width. Real models with
+  edited instructions still need a live run.

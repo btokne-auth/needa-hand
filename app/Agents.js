@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { matchAgents, matchWords, rankMatches } from "./match.js";
-import { Certificate, Choices, Face, Group, Score, ScoreBar, Sign, Skill, capital } from "./parts.js";
+import { Certificate, Choices, Face, Group, PROVIDERS, ScoreCell, Sign, Skill, capital } from "./parts.js";
 
 const CLOSE = 20; // matches below this are mostly unrelated
 const NO_FILTERS = { role: "all", skills: [], minScore: 0, certified: false, makers: [], providers: [] };
-const PROVIDERS = { meta: "Meta", groq: "Groq", nvidia: "NVIDIA" };
 const WHAT_THEY_DO = {
   sender: "Sender analysts",
   content: "Content analysts",
@@ -239,10 +238,10 @@ export default function Agents({ agents, roles, scoreOf, jobsOf, certificateOf, 
           {roleOrder.map((role) => {
             const inRole = shown.filter((agent) => agent.role === role);
             return (
-              <Group key={role} title={WHAT_THEY_DO[role]} value={inRole.length}>
+              <Group key={role} title={WHAT_THEY_DO[role]} value={`${inRole.length} ${inRole.length === 1 ? "agent" : "agents"}`}>
                 <div className="agent-row head" aria-hidden="true">
                   <span>Agent</span>
-                  <span>Proven, claimed</span>
+                  <span>Proven score</span>
                   <span>Jobs</span>
                   <span>{matches ? "Match" : "Certificate"}</span>
                 </div>
@@ -260,13 +259,7 @@ export default function Agents({ agents, roles, scoreOf, jobsOf, certificateOf, 
                         </span>
                       </span>
                     </span>
-                    <span className="score-cell">
-                      <span className="spread">
-                        <Score value={scoreOf(agent.id)} />
-                        <span className="claims">{agent.claimed}</span>
-                      </span>
-                      <ScoreBar proven={scoreOf(agent.id)} claimed={agent.claimed} />
-                    </span>
+                    <ScoreCell proven={scoreOf(agent.id)} claimed={agent.claimed} />
                     <span className="jobs-cell">{jobsOf(agent.id).length}</span>
                     <span>{matches ? `${matchOf(agent.id)}%` : <Certificate certificate={certificateOf(agent.id)} />}</span>
                   </a>

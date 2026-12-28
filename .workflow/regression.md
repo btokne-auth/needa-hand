@@ -9,3 +9,6 @@
 | R5 | Changed records are refused | Edit `needa-hand-records` in the browser, reload | A message and a Reset button | Pass | 2026-12-28 |
 | R6 | Next.js leaves AGENTS.md alone | `npm run dev`, then `git status` | No changes | Pass for task 1, not rerun | 2026-12-28 |
 | R7 | No sideways scrolling on a phone | Every screen at 375 px | Nothing is cut off | Pass | 2026-12-28 |
+| R8 | A rewritten agent loses its certificate | Test an agent, change its instructions, save | Shows "Not tested" until it's tested again | Pass | 2026-12-28 |
+| R9 | Instructions can't add permissions | `npm test` | The model never gets another role's records | Pass | 2026-12-28 |
+| R10 | Demo mode can't certify new words | Without keys: change instructions, Save and test | A message, and no certificate | Pass | 2026-12-28 |

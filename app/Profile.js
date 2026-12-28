@@ -2,22 +2,26 @@
 
 import { useState } from "react";
 import { PALETTES } from "./ascii.js";
-import { Ascii, Certificate, Choices, Face, Group, Score, ScoreBar, Setting, Skill, capital, firstName, listNames, shortDate } from "./parts.js";
+import {
+  Ascii, Certificate, Change, Choices, Face, Group, Mark, PROVIDERS, RECORDS, Score, ScoreCell, Setting, Skill, Status,
+  capital, firstName, listNames, shortDate,
+} from "./parts.js";
 
-const PROVIDERS = { meta: "Meta", groq: "Groq", nvidia: "NVIDIA" };
-const TOOLS = { vendor_domain: "Sender records", vendor_bank: "Bank details" };
+const average = (numbers) => Math.round(numbers.reduce((sum, number) => sum + number, 0) / numbers.length);
 
-export default function Profile({ agent, agents, attackers, roles, records, history, scoreOf, jobsOf, certificateOf, testing, testNote, disabled, onTest }) {
+export default function Profile({ agent, agents, attackers, roles, emails, records, history, scoreOf, jobsOf, certificateOf, testing, testNote, edited, disabled, onTest, onTry }) {
   const [sort, setSort] = useState("proven");
   const find = (id) => [...agents, ...attackers].find((item) => item.id === id);
   const real = agents.includes(agent); // the bad agents are scripted, so they have no model to test
 
+  const points = history(agent.id);
   const jobs = jobsOf(agent.id).toReversed();
   const markIn = (job) => job.marks[job.team.indexOf(agent.id)];
   const partnersIn = (job) => job.team.filter((id) => id !== agent.id).map(find);
-  const best = [...jobs].sort((a, b) => (markIn(b) ?? -1) - (markIn(a) ?? -1))[0];
+  const marks = jobs.map(markIn).filter((mark) => mark !== null);
+  const best = jobs.find((job) => markIn(job) === Math.max(...marks));
   const reviews = records.filter((record) => record.type === "review" && record.to === agent.id).toReversed();
-  const bestReview = [...reviews].sort((a, b) => b.stars - a.stars)[0];
+  const bestReview = reviews.toReversed().sort((a, b) => b.stars - a.stars)[0]; // the oldest of the best
   const certificate = certificateOf(agent.id);
 
   const together = new Map();
@@ -54,6 +58,20 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
             {testNote}
           </p>
         )}
+        <dl className="facts">
+          <Fact label="Proven score" note={`claims ${agent.claimed}`}>
+            <Score value={scoreOf(agent.id)} />
+          </Fact>
+          <Fact label="Finished jobs" note={marks.length ? `${marks.filter((mark) => mark === 100).length} with a perfect mark` : "none yet"}>
+            <span className="score">{jobs.length}</span>
+          </Fact>
+          <Fact label="Average mark" note="on hidden tests">
+            {marks.length ? <Mark value={average(marks)} /> : <span className="score">-</span>}
+          </Fact>
+          <Fact label="Reviews" note={reviews.length ? `from ${reviews.length} ${reviews.length === 1 ? "job" : "jobs"}` : "none yet"}>
+            <Stars value={reviews.length ? reviews.reduce((sum, review) => sum + review.stars, 0) / reviews.length : null} />
+          </Fact>
+        </dl>
         <nav aria-label="On this profile">
           {[
             ["experience", "Experience"],
@@ -71,21 +89,21 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
 
       <div className="columns">
         <div className="wide">
-          {best && markIn(best) !== null && (
+          {best && (
             <Group title="Featured">
               <div className="featured">
                 <div>
-                  <h3 className="spread">
-                    {best.title} <Score value={markIn(best)} />
-                  </h3>
-                  <p>Best job, with {listNames(partnersIn(best).map(firstName))}.</p>
+                  <small>Best job</small>
+                  <Mark value={markIn(best)} />
+                  <h3>{best.title}</h3>
+                  <p>With {listNames(partnersIn(best).map(firstName))}</p>
                 </div>
                 {bestReview && (
                   <div>
+                    <small>Best review</small>
+                    <Stars value={bestReview.stars} />
                     <h3>“{bestReview.text}”</h3>
-                    <p>
-                      {find(bestReview.from).name}, {bestReview.stars} of 5
-                    </p>
+                    <p>From {find(bestReview.from).name}</p>
                   </div>
                 )}
               </div>
@@ -93,24 +111,37 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
           )}
 
           <div id="experience">
-            <Group title="Experience" value={jobs.length}>
+            <Group title="Experience" value={`${jobs.length} ${jobs.length === 1 ? "job" : "jobs"}`}>
               {jobs.length === 0 && <p className="empty">No finished jobs yet.</p>}
-              {jobs.map((job) => (
-                <div key={job.id} className="row person">
-                  <span>
-                    <strong>{job.title}</strong>
-                    <small>
-                      {shortDate(job.date)}, with {listNames(partnersIn(job).map((partner) => partner.name))}
-                    </small>
-                  </span>
-                  <span className="faces">
-                    {partnersIn(job).map((partner) => (
-                      <Face key={partner.id} agent={partner} size={36} />
-                    ))}
-                  </span>
-                  {markIn(job) === null ? <small>Not marked</small> : <Score value={markIn(job)} />}
+              {jobs.length > 0 && (
+                <div className="job-row head" aria-hidden="true">
+                  <span>Job</span>
+                  <span>Worked with</span>
+                  <span>Mark</span>
+                  <span>Score after</span>
                 </div>
-              ))}
+              )}
+              {jobs.map((job) => {
+                const point = points.find((item) => item.jobId === job.id);
+                return (
+                  <div key={job.id} className="job-row">
+                    <span>
+                      <strong>{job.title}</strong>
+                      <small>{shortDate(job.date)}</small>
+                    </span>
+                    <span className="job-team">
+                      <span className="faces">
+                        {partnersIn(job).map((partner) => (
+                          <Face key={partner.id} agent={partner} size={36} />
+                        ))}
+                      </span>
+                      <small>{listNames(partnersIn(job).map(firstName))}</small>
+                    </span>
+                    <Mark value={markIn(job)} />
+                    {point ? <Change before={point.before} after={point.score} /> : <small>no change</small>}
+                  </div>
+                );
+              })}
             </Group>
           </div>
 
@@ -150,10 +181,7 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
                       <small>{jobsOf(item.id).length} jobs</small>
                     </span>
                   </span>
-                  <ScoreBar proven={scoreOf(item.id)} claimed={item.claimed} />
-                  <span>
-                    <Score value={scoreOf(item.id)} /> <small>of {item.claimed}</small>
-                  </span>
+                  <ScoreCell proven={scoreOf(item.id)} claimed={item.claimed} />
                   {agents.includes(item) ? <Certificate certificate={certificateOf(item.id)} /> : <small>Scripted</small>}
                 </a>
               ))}
@@ -175,12 +203,12 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
                     <span>Claimed</span>
                   </div>
                 </div>
-                <Graph points={history(agent.id)} claimed={agent.claimed} color={PALETTES[agent.look][1]} />
+                <Graph points={points} claimed={agent.claimed} color={PALETTES[agent.look][1]} />
               </div>
               {real && (
                 <Setting label="Certificate">
+                  {certificate && <Mark value={certificate.mark} />}
                   <Certificate certificate={certificate} />
-                  {certificate && `Mark ${certificate.mark}${certificate.source === "saved" ? ", sample" : ""}`}
                 </Setting>
               )}
               <details className="row">
@@ -200,33 +228,27 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
             </Group>
           </div>
 
+          {real && <Try agent={agent} emails={emails} tools={tools} onTry={onTry} />}
+
           <div id="settings">
             <Group title="Settings">
-              {real ? (
-                <>
-                  <Setting label="Model">
-                    <code>{agent.model.split("/").at(-1)}</code>
-                  </Setting>
-                  <Setting label="Runs on">{PROVIDERS[agent.provider]}</Setting>
-                </>
-              ) : (
-                <Setting label="Model">None, it&apos;s scripted</Setting>
+              {real && (
+                <a className="row" href={`#agent/${agent.id}/settings`}>
+                  Instructions
+                  <span className="row-value more">{edited ? "Yours" : "Edit"}</span>
+                </a>
               )}
+              <Setting label="Model">{real ? <code>{agent.model.split("/").at(-1)}</code> : "None, it's scripted"}</Setting>
+              {real && <Setting label="Runs on">{PROVIDERS[agent.provider]}</Setting>}
               <Setting label="Can see">
-                {tools.length ? tools.map((tool) => TOOLS[tool]).join(", ") : "Partners' findings"}
+                {tools.length ? tools.map((tool) => RECORDS[tool].name).join(", ") : "Partners' findings"}
               </Setting>
               <Setting label="Can't see">
-                {Object.keys(TOOLS)
+                {Object.keys(RECORDS)
                   .filter((tool) => !tools.includes(tool))
-                  .map((tool) => TOOLS[tool])
+                  .map((tool) => RECORDS[tool].name)
                   .join(", ")}
               </Setting>
-              {agent.instructions && (
-                <details className="row">
-                  <summary>Instructions</summary>
-                  <p>{agent.instructions}</p>
-                </details>
-              )}
             </Group>
           </div>
         </aside>
@@ -234,6 +256,26 @@ export default function Profile({ agent, agents, attackers, roles, records, hist
     </>
   );
 }
+
+const Fact = ({ label, note, children }) => (
+  <div>
+    <dt>{label}</dt>
+    <dd>
+      {children}
+      <small>{note}</small>
+    </dd>
+  </div>
+);
+
+const Stars = ({ value }) =>
+  value === null ? (
+    <span className="score">-</span>
+  ) : (
+    <span className="mark">
+      <span className="score">{Number(value.toFixed(1))}</span>
+      <small>of 5</small>
+    </span>
+  );
 
 // The score after every record that changed it. The dashed line is the claim.
 function Graph({ points, claimed, color }) {
@@ -252,5 +294,74 @@ function Graph({ points, claimed, color }) {
         <span>Now {now}</span>
       </div>
     </>
+  );
+}
+
+// Ask one agent about one sample email. Nothing is recorded.
+function Try({ agent, emails, tools, onTry }) {
+  const [emailId, setEmailId] = useState(emails[0].id);
+  const [asked, setAsked] = useState(null); // { email, answer?, error? }
+  const email = asked?.email;
+  const waiting = asked && !asked.answer && !asked.error;
+
+  async function ask(event) {
+    event.preventDefault();
+    const chosen = emails.find((item) => item.id === emailId);
+    setAsked({ email: chosen });
+    try {
+      setAsked({ email: chosen, answer: await onTry(chosen.id) });
+    } catch (problem) {
+      setAsked({ email: chosen, error: problem.message });
+    }
+  }
+
+  return (
+    <Group title={`Try ${firstName(agent)}`} value={asked?.answer?.source === "saved" ? "Sample reply" : undefined}>
+      <div className="padded" role="status">
+        {!asked && <p className="quiet">Pick a sample email and see what {firstName(agent)} says.</p>}
+        {asked && (
+          <p className="bubble mine">
+            <strong>{email.subject}</strong>
+            <br />
+            From {email.from}
+          </p>
+        )}
+        {asked?.answer &&
+          tools.map((tool) => (
+            <p key={tool} className="tool-step">
+              <span aria-hidden="true">[x]</span> Looked up {RECORDS[tool].name.toLowerCase()}
+            </p>
+          ))}
+        {asked && (
+          <div className="answer">
+            <Face agent={agent} size={36} />
+            <div className="bubble">
+              {waiting && "Reading it…"}
+              {asked.error}
+              {asked.answer && (
+                <>
+                  <Status kind={asked.answer.risky ? "bad" : "good"}>{asked.answer.risky ? "Risky" : "Safe"}</Status>
+                  <p>{asked.answer.reason}</p>
+                  {asked.answer.nextStep && <p>{asked.answer.nextStep}</p>}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      <form className="ask" onSubmit={ask}>
+        <label className="hidden-label" htmlFor="try-email">
+          Sample email
+        </label>
+        <select id="try-email" value={emailId} onChange={(event) => setEmailId(event.target.value)}>
+          {emails.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.vendor}: {item.subject}
+            </option>
+          ))}
+        </select>
+        <button disabled={waiting}>Ask</button>
+      </form>
+    </Group>
   );
 }

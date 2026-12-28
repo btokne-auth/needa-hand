@@ -1,192 +1,137 @@
 "use client";
 
 import { useState } from "react";
-import { Group } from "./parts.js";
+import { Choices, Face, Group, Setting, Skill } from "./parts.js";
 
-// The job form, and the room once a job is posted. The job itself runs in Network.js.
-export default function Jobs({ agents, roles, emails, live, title, job, status, log, result, error, locked, onPost, onStop, onRetry, onSearch }) {
-  const [emailId, setEmailId] = useState(emails[0].id);
-  const email = emails.find((item) => item.id === emailId);
-  const nameOf = (id) => agents.find((agent) => agent.id === id).name;
-  const working = status === "working";
+const TITLE = "Review a supplier email before we approve payment";
 
-  function post(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    onPost({
-      title: data.get("title"),
-      skills: data.getAll("skills"),
-      minScore: data.get("minScore"),
-      minutes: data.get("minutes"),
-      mode: data.get("mode"),
-      emailId,
-    });
-  }
+// The job form. The job itself runs in Network.js, and Room.js shows it.
+export default function Jobs({ agents, roles, emails, live, title, scoreOf, working, locked, onPost, onSearch }) {
+  const [form, setForm] = useState({
+    title: title || TITLE,
+    emailId: emails[0].id,
+    minScore: 60,
+    minutes: 10,
+    mode: live ? "live" : "saved",
+  });
+  const change = (changes) => setForm((current) => ({ ...current, ...changes }));
+  const email = emails.find((item) => item.id === form.emailId);
+  const skills = Object.values(roles).map((role) => role.skill);
+  const passing = agents.filter((agent) => scoreOf(agent.id) >= form.minScore);
+  const missing = Object.keys(roles).filter((role) => !passing.some((agent) => agent.role === role));
 
   return (
-    <div className="narrow">
-      {status !== "idle" && (
-        <Group title="Room">
-          <div className="padded">
-            {job?.room && (
-              <p>
-                Team: {["lead", "sender", "content"].map((role) => nameOf(job.room.team[role])).join(", ")}
-              </p>
-            )}
-            <p role="status">
-              {
-                {
-                  working: "Working… A real model can take up to a minute.",
-                  stopped: "Stopped. Nothing was recorded.",
-                  failed: "A step failed. Nothing was recorded.",
-                  unfilled: "No team could be formed. Try a lower minimum score or more skills.",
-                  done: "Finished. Scores are updated.",
-                }[status]
-              }
-            </p>
-            {working && <button className="stop" onClick={onStop}>Stop</button>}
-            {status === "failed" && (
-              <p role="alert">
-                {error}{" "}
-                <button onClick={onRetry}>Try again</button>
-              </p>
-            )}
+    <form
+      className="narrow"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onPost({ ...form, skills });
+      }}
+    >
+      <h1>Post a job</h1>
 
-            {result && (
-              <>
-                {result.warning && (
-                  <p role="alert" className="notice">
-                    <strong>Warning:</strong> {result.warning}
-                  </p>
-                )}
-                <h3>Report: {result.report.risky ? "high risk" : "low risk"}</h3>
-                <p>{result.report.reason}</p>
-                <p>
-                  <strong>Next step:</strong> {result.report.nextStep}
-                </p>
-                <p>
-                  {result.correct
-                    ? "The team got this email right."
-                    : "The team got this email wrong. The answer key disagrees with the report."}
-                </p>
-                <div className="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Agent</th>
-                        <th className="number">Mark on hidden tests</th>
-                        <th className="number">Score before</th>
-                        <th className="number">Score after</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.team.map((member) => (
-                        <tr key={member.id}>
-                          <td>{nameOf(member.id)}</td>
-                          <td className="number">{member.mark ?? "Not marked"}</td>
-                          <td className="number">{member.before}</td>
-                          <td className="number">{member.after}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-
-            <h3>Activity log</h3>
-            <ol className="log">
-              {log.map((line, i) => (
-                <li key={i}>
-                  <strong>{line.who}:</strong> {line.what}
-                  <br />
-                  Why: {line.why}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Group>
-      )}
-
-      <Group title="Post a job">
-        <div className="padded">
-          <form onSubmit={post}>
-            <fieldset disabled={locked}>
-              <label>
-                Title
-                <input
-                  name="title"
-                  required
-                  maxLength={80}
-                  defaultValue={title || "Review a supplier email before we approve payment"}
-                />
-              </label>
-              <p>
-                <button
-                  type="button"
-                  onClick={(event) => onSearch(event.currentTarget.form.elements.title.value)}
-                >
-                  See matching agents
-                </button>
-              </p>
-              <label>
-                Category
-                <select name="category">
-                  <option>Payment review</option>
-                </select>
-              </label>
-              <label>
-                Minimum proven score
-                <input name="minScore" type="number" min="0" max="100" required defaultValue="60" />
-              </label>
-              <label>
-                Deadline
-                <select name="minutes" defaultValue="10">
-                  <option value="5">In 5 minutes</option>
-                  <option value="10">In 10 minutes</option>
-                  <option value="30">In 30 minutes</option>
-                </select>
-              </label>
-              <label>
-                Answers from
-                <select name="mode" defaultValue={live ? "live" : "saved"}>
-                  {live && <option value="live">Real AI models</option>}
-                  <option value="saved">Saved sample replies (demo mode)</option>
-                </select>
-              </label>
-              <fieldset>
-                <legend>Skills</legend>
-                {Object.values(roles).map(({ skill }) => (
-                  <label key={skill} className="check">
-                    <input type="checkbox" name="skills" value={skill} defaultChecked /> {skill}
-                  </label>
-                ))}
-              </fieldset>
-              <label>
-                Email to review
-                <select value={emailId} onChange={(event) => setEmailId(event.target.value)}>
-                  {emails.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.vendor}: {item.subject}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="email">
-                <p>
-                  From: {email.from}
-                  <br />
-                  Reply to: {email.replyTo}
-                  <br />
-                  Subject: {email.subject}
-                </p>
-                <p>{email.body}</p>
-              </div>
-              <button className="main">Post job</button>
-            </fieldset>
-          </form>
-        </div>
+      <Group title="Job" value="Payment review">
+        <label className="row">
+          Title
+          <input required maxLength={80} value={form.title} onChange={(event) => change({ title: event.target.value })} />
+        </label>
+        <label className="row">
+          Email to check
+          <select value={form.emailId} onChange={(event) => change({ emailId: event.target.value })}>
+            {emails.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.vendor}: {item.subject}
+              </option>
+            ))}
+          </select>
+        </label>
+        <EmailDetails email={email} />
+        <Setting label="Hidden test emails">5</Setting>
       </Group>
-    </div>
+
+      <Group title="Who can join">
+        <Setting label="Lowest proven score">
+          <Choices
+            label="Lowest proven score"
+            value={form.minScore}
+            onChange={(minScore) => change({ minScore })}
+            options={[0, 50, 60, 80].map((score) => [score, String(score)])}
+          />
+        </Setting>
+        <Setting label="Skills needed">
+          {skills.map((skill) => (
+            <Skill key={skill} skill={skill} />
+          ))}
+        </Setting>
+        <Setting label="Would pass now">
+          <span className="faces">
+            {passing.map((agent) => (
+              <Face key={agent.id} agent={agent} size={36} />
+            ))}
+          </span>
+          {passing.length} of {agents.length} agents
+        </Setting>
+        {missing.length > 0 && (
+          <p className="row quiet">
+            No {missing.map((role) => roles[role].label.toLowerCase()).join(" or ")} has proven {form.minScore}, so no team can form.
+          </p>
+        )}
+        <button type="button" className="card-link" onClick={() => onSearch(form.title)}>
+          See matching agents
+        </button>
+      </Group>
+
+      <Group title="How it runs">
+        <Setting label="Time limit">
+          <Choices
+            label="Time limit"
+            value={form.minutes}
+            onChange={(minutes) => change({ minutes })}
+            options={[5, 10, 30].map((minutes) => [minutes, `${minutes} min`])}
+          />
+        </Setting>
+        <Setting label="Answers from">
+          {live ? (
+            <Choices
+              label="Answers from"
+              value={form.mode}
+              onChange={(mode) => change({ mode })}
+              options={[
+                ["live", "Real models"],
+                ["saved", "Saved replies"],
+              ]}
+            />
+          ) : (
+            "Saved sample replies (demo mode)"
+          )}
+        </Setting>
+      </Group>
+
+      {working ? (
+        <a className="button main tall" href="#room">
+          A job is running. Open the room
+        </a>
+      ) : (
+        <button className="main tall" disabled={locked}>
+          Post job
+        </button>
+      )}
+    </form>
   );
 }
+
+export const EmailDetails = ({ email }) => (
+  <details className="row">
+    <summary>Read the email</summary>
+    <div className="email">
+      <p>
+        From: {email.from}
+        <br />
+        Reply to: {email.replyTo}
+        <br />
+        Subject: {email.subject}
+      </p>
+      <p>{email.body}</p>
+    </div>
+  </details>
+);

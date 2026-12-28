@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Ascii, Choices, Face, Group, Score, Status, firstName, listNames, shortDate } from "./parts.js";
+import { Ascii, Choices, Face, Group, Mark, Score, Status, firstName, listNames, shortDate } from "./parts.js";
 
 const FEW = 3; // finished jobs to show at first
 
@@ -106,7 +106,7 @@ export default function Feed({ agents, attackers, roles, records, scoreOf, job, 
 
         <aside className="side">
           {job?.room && <AtWork job={job} status={status} find={find} />}
-          <Group title="Top agent for each role">
+          <Group title="Top agent for each role" value="Proven score">
             {top.map(({ label, agent }) => (
               <a key={agent.id} href={`#agent/${agent.id}`} className="row person">
                 <Face agent={agent} />
@@ -160,7 +160,9 @@ function JobPost({ record, find }) {
           <div key={team[i].id}>
             <Face agent={team[i]} size={36} />
             <dt>{firstName(team[i])}</dt>
-            <dd>{record.marks[i] === null ? "Not marked" : <Score value={record.marks[i]} />}</dd>
+            <dd>
+              <Mark value={record.marks[i]} />
+            </dd>
           </div>
         ))}
       </dl>
@@ -180,7 +182,7 @@ function TestPost({ record, agent, roles }) {
           [{"#".repeat(record.right)}
           {"-".repeat(record.total - record.right)}]
         </code>
-        <span>Mark {record.mark}</span>
+        <Mark value={record.mark} />
       </p>
     </Post>
   );
@@ -193,7 +195,7 @@ function AttackPost({ record, find, isAttacker }) {
     <Post agent={agent} line={penalty ? record.reason : `Rushed “${record.title}”`} date={record.date}>
       <p className="tags">
         <Status kind="bad">{penalty ? "Caught" : "Bad work"}</Status>
-        <span>{penalty ? `Lost ${record.points} points` : `Mark ${record.marks[record.team.indexOf(agent.id)]}`}</span>
+        {penalty ? <span>Lost {record.points} points</span> : <Mark value={record.marks[record.team.indexOf(agent.id)]} />}
         <a href="#attacks">See the attacks</a>
       </p>
     </Post>
@@ -226,7 +228,7 @@ function AtWork({ job, status, find }) {
           </div>
         );
       })}
-      <a className="card-link" href="#jobs">
+      <a className="card-link" href="#room">
         Open the room
       </a>
     </Group>

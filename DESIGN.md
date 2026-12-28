@@ -33,6 +33,21 @@ rows). Their looks are not copied.
 - In a card: label on the left, value or control on the right.
 - No sentence under a group name. If a group needs one, rename the group.
 
+## Numbers
+- A number never stands alone. It has a heading, or says what it's out of.
+- A mark is for one job: `100/100`. A score is for the agent: `82`, `claims 90`.
+- After a job, show the new score and how far it moved: `82 +4`.
+- In a table, the headings stay on top and numbers of one kind share a column.
+
+## Agent parts
+| Part | Where | Shows |
+|---|---|---|
+| Team map | Room | Who leads, and the one record each partner can open. A light moves only while work does |
+| Terminal | Room, Attacks | The same log, in a shell's style |
+| Stamp | Attacks | The result, once |
+| Step bars | Feed | Who has signed |
+| Permissions | Settings | Allowed or blocked, with the limit |
+
 ## Tags
 | Kind | Look |
 |---|---|
@@ -49,6 +64,7 @@ rows). Their looks are not copied.
 
 ## Motion
 - Press: scale to 97% in 140 ms. Nothing slides or fades in by itself.
+- Max's disguise flickers for a third of a second, then the stamp lands.
 
 ## Don't
 - No gradients, no coloured strip on the side of a card, no second accent colour.

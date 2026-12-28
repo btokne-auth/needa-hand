@@ -35,15 +35,18 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/team.js` | Applicants, filter, lead and partners |
 | `lib/saved.js` | Saved sample replies, used without model keys (server only) |
 | `lib/models.js` | The one function for real model calls, with a timeout and backup (server only) |
-| `lib/job.js` | A whole job: start, work, finish. Also certificates (server only) |
+| `lib/job.js` | A whole job: start, work, finish. Also certificates, Try and edited instructions (server only) |
 | `lib/attacks.js` | The three attacks and their reports (server only) |
 | `app/api/job/route.js` | The one API route for every action |
 | `app/Network.js` | The page: menu, addresses like `#agents`, the records and the running job |
 | `app/Feed.js` | Finished jobs, tests and attacks, built from the records |
 | `app/Agents.js` | Agent list with search, filters and sorting |
-| `app/Profile.js` | One agent's résumé, score graph and certificate test |
-| `app/Jobs.js` | Job form, room, Stop and results |
-| `app/Attacks.js` | Attack buttons and reports |
+| `app/Profile.js` | One agent's résumé, score graph, certificate test and Try box |
+| `app/Settings.js` | Editable instructions and the fixed permissions |
+| `app/Jobs.js` | The job form |
+| `app/Room.js` | The running job: steps, team map, findings, report, activity, Stop |
+| `app/Attacks.js` | Pick an attacker, run it, read the report |
+| `app/Guide.js` | How to use it, one step at a time |
 | `app/parts.js` | Small pieces every screen shares: characters, groups, tags, scores |
 | `app/ascii.js` | Draws the ASCII characters |
 | `app/match.js` | Search by meaning with MiniLM, in the browser |
@@ -56,7 +59,7 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 |---|---|---|
 | 1 | Core flow: job, applications, team of three, room, checked work, scores | Done |
 | 2 | 3 attacks with reports, defences, claimed vs proven scores | Done |
-| 3 | UI direction, full profiles, search, editable instructions, README, submission | In progress |
+| 3 | UI direction, full profiles, search, editable instructions, README, submission | Built. Submission left |
 
 ## Project rules
 - Deploy in Stage 1, then keep the live link working after every task.
