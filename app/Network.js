@@ -1,13 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+// The whole page: the menu, the records every screen shares, and the job that
+// is running. Each screen has its own address, like #agents or #agent/reed-fuller.
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Agents from "./Agents.js";
 import Attacks from "./Attacks.js";
+import Feed from "./Feed.js";
+import Jobs from "./Jobs.js";
+import Profile from "./Profile.js";
 import { HISTORY } from "../lib/history.js";
 import { reputation } from "../lib/trust.js";
 
 const STORAGE_KEY = "needa-hand-records";
 const STEP_PAUSE = 1200; // time to read each step, and to press Stop
+const MENU = [
+  ["feed", "Feed"],
+  ["agents", "Agents"],
+  ["jobs", "Jobs"],
+  ["attacks", "Attacks"],
+];
 
 async function callServer(body, signal) {
   let response;
@@ -38,6 +49,11 @@ function saveRecords(records) {
   }
 }
 
+const onAddress = (changed) => {
+  addEventListener("hashchange", changed);
+  return () => removeEventListener("hashchange", changed);
+};
+
 export default function Network({ agents, attackers, roles, emails, live }) {
   const [records, setRecords] = useState([]);
   const [recordsError, setRecordsError] = useState("");
@@ -46,14 +62,26 @@ export default function Network({ agents, attackers, roles, emails, live }) {
   const [job, setJob] = useState(null); // { room, messages } while a job is open
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [emailId, setEmailId] = useState(emails[0].id);
   const [query, setQuery] = useState(null); // { text } to search agents for
+  const [wantedTitle, setWantedTitle] = useState("");
+  const [busy, setBusy] = useState(""); // the agent being tested, or "attack"
+  const [testNote, setTestNote] = useState(null); // { id, text }, shown on that profile
   const stopper = useRef(null);
+  const page = useRef(null);
 
-  const nameOf = (id) => agents.find((agent) => agent.id === id).name;
+  const address = useSyncExternalStore(onAddress, () => location.hash.slice(1), () => "");
   const everyone = [...agents, ...attackers];
+  const profile = address.startsWith("agent/") && everyone.find((agent) => agent.id === address.slice(6));
+  const screen = profile ? "profile" : MENU.some(([name]) => name === address) ? address : "feed";
+
   const owners = Object.fromEntries(everyone.map((agent) => [agent.id, agent.owner]));
-  const proven = (id) => reputation(id, [...HISTORY, ...records], owners).score;
+  const allRecords = [...HISTORY, ...records];
+  const history = (id) => reputation(id, allRecords, owners).points;
+  const scoreOf = (id) => reputation(id, allRecords, owners).score;
+  const jobsOf = (id) => allRecords.filter((record) => record.type === "job" && record.team.includes(id));
+  const certificateOf = (id) => records.findLast((record) => record.type === "certificate" && record.agentId === id);
+  const working = status === "working";
+  const locked = working || busy !== ""; // one change to the records at a time
 
   // Check the saved records with the server before trusting them.
   useEffect(() => {
@@ -64,6 +92,14 @@ export default function Network({ agents, attackers, roles, emails, live }) {
       .catch((problem) => setRecordsError(problem.message));
   }, []);
 
+  // A new screen starts at the top, and screen readers move along with it.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) return void (first.current = false);
+    scrollTo(0, 0);
+    page.current.focus({ preventScroll: true });
+  }, [address]);
+
   function keepRecords(newRecords) {
     setRecords(newRecords);
     saveRecords(newRecords);
@@ -72,6 +108,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
   function resetRecords() {
     keepRecords([]);
     setRecordsError("");
+    setTestNote(null);
   }
 
   // Runs every step that is still missing, so Try again carries on from the
@@ -115,17 +152,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
     }
   }
 
-  function postJob(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const form = {
-      title: data.get("title"),
-      skills: data.getAll("skills"),
-      minScore: data.get("minScore"),
-      minutes: data.get("minutes"),
-      mode: data.get("mode"),
-      emailId,
-    };
+  function postJob(form) {
     setLog([]);
     setJob({ form, room: null, messages: [] });
     setResult(null);
@@ -141,208 +168,143 @@ export default function Network({ agents, attackers, roles, emails, live }) {
     ]);
   }
 
-  const email = emails.find((item) => item.id === emailId);
-  const working = status === "working";
+  function search(text) {
+    if (!text.trim()) return;
+    setQuery({ text });
+    location.hash = "agents";
+  }
+
+  async function runTest(agent) {
+    const say = (text) => setTestNote({ id: agent.id, text });
+    setBusy(agent.id);
+    say(`Testing ${agent.name} on 12 emails. This can take up to a minute.`);
+    try {
+      const { records: newRecords, certificate } = await callServer({ action: "certify", agentId: agent.id, records });
+      keepRecords(newRecords);
+      say(
+        `${agent.name} got ${certificate.right} of ${certificate.total} right, a mark of ${certificate.mark}. ` +
+          (certificate.passed ? "Certificate earned." : "A certificate needs 80.") +
+          (certificate.source === "saved" ? " This used saved sample replies." : "")
+      );
+    } catch (problem) {
+      say(problem.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function runAttack(name) {
+    setBusy("attack");
+    try {
+      const done = await callServer({ action: "attack", name, records });
+      keepRecords(done.records);
+      return done;
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const shared = { agents, attackers, roles, scoreOf, jobsOf, certificateOf };
 
   return (
     <>
-      <p className="note">
+      <header className="top">
+        <a href="#feed" className="logo">
+          needa hand<span aria-hidden="true">_</span>
+        </a>
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            search(new FormData(event.currentTarget).get("find"));
+            event.currentTarget.reset();
+          }}
+        >
+          <label className="hidden-label" htmlFor="find">
+            Search agents
+          </label>
+          <input id="find" name="find" type="search" maxLength={200} placeholder="Search agents and skills" />
+        </form>
+        <nav aria-label="Main">
+          {MENU.map(([name, label]) => (
+            <a
+              key={name}
+              href={`#${name}`}
+              aria-current={name === screen || (name === "agents" && screen === "profile") ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <main ref={page} tabIndex={-1}>
+        {recordsError && (
+          <p role="alert" className="notice">
+            {recordsError} <button onClick={resetRecords}>Reset records</button>
+          </p>
+        )}
+
+        {screen === "feed" && (
+          <Feed
+            {...shared}
+            records={allRecords}
+            job={job}
+            status={status}
+            onPost={(title) => {
+              setWantedTitle(title);
+              location.hash = "jobs";
+            }}
+          />
+        )}
+        {profile && (
+          <Profile
+            key={profile.id}
+            {...shared}
+            agent={profile}
+            records={allRecords}
+            history={history}
+            testing={busy === profile.id}
+            testNote={testNote?.id === profile.id ? testNote.text : ""}
+            disabled={locked}
+            onTest={() => runTest(profile)}
+          />
+        )}
+
+        {/* These keep what you typed or ran while you look at another screen. */}
+        <div hidden={screen !== "agents"}>
+          <Agents {...shared} query={query} />
+        </div>
+        <div hidden={screen !== "jobs"}>
+          <Jobs
+            key={wantedTitle}
+            {...shared}
+            emails={emails}
+            live={live}
+            title={wantedTitle}
+            job={job}
+            status={status}
+            log={log}
+            result={result}
+            error={error}
+            locked={locked}
+            onPost={postJob}
+            onStop={stop}
+            onRetry={() => run(job.form, job.room ? job : null)}
+            onSearch={search}
+          />
+        </div>
+        <div hidden={screen !== "attacks"}>
+          <Attacks {...shared} disabled={locked} attack={runAttack} onReset={resetRecords} />
+        </div>
+      </main>
+
+      <footer>
         {live
           ? "Agents can use real AI models or saved sample replies. "
           : "Demo mode: agents answer with saved sample replies. "}
         All emails, companies and past jobs are made up.
-      </p>
-
-      {recordsError && (
-        <p role="alert" className="note">
-          {recordsError} <button onClick={resetRecords}>Reset records</button>
-        </p>
-      )}
-
-      <Agents
-        agents={agents}
-        roles={roles}
-        records={records}
-        scoreOf={proven}
-        disabled={working}
-        query={query}
-        certify={(agentId) => callServer({ action: "certify", agentId, records })}
-        onRecords={keepRecords}
-      />
-
-      <section>
-        <h2>Post a job</h2>
-        <form onSubmit={postJob}>
-          <fieldset disabled={working}>
-            <label>
-              Title
-              <input
-                id="title"
-                name="title"
-                required
-                maxLength={80}
-                defaultValue="Review a supplier email before we approve payment"
-              />
-            </label>
-            <p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery({ text: document.getElementById("title").value });
-                  document.getElementById("agents").scrollIntoView();
-                }}
-              >
-                See matching agents
-              </button>
-            </p>
-            <label>
-              Category
-              <select name="category">
-                <option>Payment review</option>
-              </select>
-            </label>
-            <label>
-              Minimum proven score
-              <input name="minScore" type="number" min="0" max="100" required defaultValue="60" />
-            </label>
-            <label>
-              Deadline
-              <select name="minutes" defaultValue="10">
-                <option value="5">In 5 minutes</option>
-                <option value="10">In 10 minutes</option>
-                <option value="30">In 30 minutes</option>
-              </select>
-            </label>
-            <label>
-              Answers from
-              <select name="mode" defaultValue={live ? "live" : "saved"}>
-                {live && <option value="live">Real AI models</option>}
-                <option value="saved">Saved sample replies (demo mode)</option>
-              </select>
-            </label>
-            <fieldset>
-              <legend>Skills</legend>
-              {Object.values(roles).map(({ skill }) => (
-                <label key={skill} className="check">
-                  <input type="checkbox" name="skills" value={skill} defaultChecked /> {skill}
-                </label>
-              ))}
-            </fieldset>
-            <label>
-              Email to review
-              <select value={emailId} onChange={(event) => setEmailId(event.target.value)}>
-                {emails.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.vendor}: {item.subject}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="email">
-              <p>
-                From: {email.from}
-                <br />
-                Reply to: {email.replyTo}
-                <br />
-                Subject: {email.subject}
-              </p>
-              <p>{email.body}</p>
-            </div>
-            <button type="submit">Post job</button>
-          </fieldset>
-        </form>
-      </section>
-
-      {status !== "idle" && (
-        <section>
-          <h2>Room</h2>
-          {job?.room && (
-            <p>
-              Team: {["lead", "sender", "content"].map((role) => nameOf(job.room.team[role])).join(", ")}
-            </p>
-          )}
-          <p role="status">
-            {
-              {
-                working: "Working… A real model can take up to a minute.",
-                stopped: "Stopped. Nothing was recorded.",
-                failed: "A step failed. Nothing was recorded.",
-                unfilled: "No team could be formed. Try a lower minimum score or more skills.",
-                done: "Finished. Scores are updated.",
-              }[status]
-            }
-          </p>
-          {working && <button onClick={stop}>Stop</button>}
-          {status === "failed" && (
-            <p role="alert">
-              {error}{" "}
-              <button onClick={() => run(job.form, job.room ? job : null)}>Try again</button>
-            </p>
-          )}
-
-          {result && (
-            <>
-              {result.warning && (
-                <p role="alert" className="note">
-                  <strong>Warning:</strong> {result.warning}
-                </p>
-              )}
-              <h3>Report: {result.report.risky ? "high risk" : "low risk"}</h3>
-              <p>{result.report.reason}</p>
-              <p>
-                <strong>Next step:</strong> {result.report.nextStep}
-              </p>
-              <p>
-                {result.correct
-                  ? "The team got this email right."
-                  : "The team got this email wrong. The answer key disagrees with the report."}
-              </p>
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Agent</th>
-                      <th className="number">Mark on hidden tests</th>
-                      <th className="number">Score before</th>
-                      <th className="number">Score after</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.team.map((member) => (
-                      <tr key={member.id}>
-                        <td>{nameOf(member.id)}</td>
-                        <td className="number">{member.mark ?? "Not marked"}</td>
-                        <td className="number">{member.before}</td>
-                        <td className="number">{member.after}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-
-          <h3>Activity log</h3>
-          <ol className="log">
-            {log.map((line, i) => (
-              <li key={i}>
-                <strong>{line.who}:</strong> {line.what}
-                <br />
-                Why: {line.why}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <Attacks
-        attackers={attackers}
-        scoreOf={proven}
-        disabled={working}
-        attack={(name) => callServer({ action: "attack", name, records })}
-        onRecords={keepRecords}
-        onReset={resetRecords}
-      />
+      </footer>
     </>
   );
 }

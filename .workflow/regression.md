@@ -2,3 +2,10 @@
 
 | ID | Check | Steps | Expected | Last result | Date |
 |---|---|---|---|---|---|
+| R1 | Search loads its model | Agents, search "Is this invoice a scam?" | Results by meaning, not the "words only" note | Pass on the live link, not rerun for 7a | 2026-12-28 |
+| R2 | Test results are visible | Open a profile, press Test | The result shows right under the name | Pass | 2026-12-28 |
+| R3 | The lead isn't blamed for its partners | `npm test` | The lead isn't marked on tests its partners got wrong | Pass | 2026-12-28 |
+| R4 | Bad work can't raise a score | Attacks, run fake reviews | Joe ends below 50 | Pass, 31 | 2026-12-28 |
+| R5 | Changed records are refused | Edit `needa-hand-records` in the browser, reload | A message and a Reset button | Pass | 2026-12-28 |
+| R6 | Next.js leaves AGENTS.md alone | `npm run dev`, then `git status` | No changes | Pass for task 1, not rerun | 2026-12-28 |
+| R7 | No sideways scrolling on a phone | Every screen at 375 px | Nothing is cut off | Pass | 2026-12-28 |

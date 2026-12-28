@@ -2,7 +2,8 @@
 
 ## Now
 - **Stage:** 3, design, profiles and submission
-- **Current task:** task7, choose a UI direction
+- **Current task:** task7b, the design for Jobs, Attacks, agent settings, the
+  guide and trying an agent
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -44,3 +45,10 @@
 - task6b: search now loads from unpkg first, because jsDelivr was blocked on one
   network. Test results show under the agent. GLM and Kimi were too slow, so Lin
   uses Qwen and Bree uses Gemma; both still need a live run.
+- Design: six rounds on a canvas. Picked dark, ASCII characters, and groups like
+  TaDock's settings. Rules are in `DESIGN.md`.
+- task7a: Feed, Agents with working filters, full profiles, ASCII characters.
+  Bree now uses Muse Ember, because Gemma answered 404. 39 tests pass, and a
+  browser run covered filters, a job, Stop, tests, all three attacks, changed
+  records and phone width. The real search model was not rerun, because its
+  code didn't change.

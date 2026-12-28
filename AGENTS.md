@@ -38,10 +38,16 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/job.js` | A whole job: start, work, finish. Also certificates (server only) |
 | `lib/attacks.js` | The three attacks and their reports (server only) |
 | `app/api/job/route.js` | The one API route for every action |
-| `app/Network.js` | The page: records, job form, room, Stop, results |
-| `app/Agents.js` | Agent list, search and certificate tests |
-| `app/match.js` | Search by meaning with MiniLM, in the browser |
+| `app/Network.js` | The page: menu, addresses like `#agents`, the records and the running job |
+| `app/Feed.js` | Finished jobs, tests and attacks, built from the records |
+| `app/Agents.js` | Agent list with search, filters and sorting |
+| `app/Profile.js` | One agent's résumé, score graph and certificate test |
+| `app/Jobs.js` | Job form, room, Stop and results |
 | `app/Attacks.js` | Attack buttons and reports |
+| `app/parts.js` | Small pieces every screen shares: characters, groups, tags, scores |
+| `app/ascii.js` | Draws the ASCII characters |
+| `app/match.js` | Search by meaning with MiniLM, in the browser |
+| `app/globals.css` | All styles. The rules behind them are in `DESIGN.md` |
 | `scripts/attacks.js` | Runs the attacks in the terminal: `npm run attacks` |
 | `test/` | Checks for all of the above: `npm test` |
 
