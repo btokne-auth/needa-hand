@@ -9,6 +9,8 @@ import Attacks from "./Attacks.js";
 import Feed from "./Feed.js";
 import Guide from "./Guide.js";
 import Jobs from "./Jobs.js";
+import Log from "./Log.js";
+import Picker from "./Picker.js";
 import Profile from "./Profile.js";
 import Room from "./Room.js";
 import Settings from "./Settings.js";
@@ -23,6 +25,7 @@ const MENU = [
   ["agents", "Agents"],
   ["jobs", "Jobs"],
   ["attacks", "Attacks"],
+  ["log", "Log"],
   ["guide", "Guide"],
 ];
 
@@ -96,6 +99,8 @@ export default function Network({ agents, attackers, roles, emails, live }) {
       (record) =>
         record.type === "certificate" && record.agentId === id && (record.instructions ?? null) === (words[id] ?? null)
     );
+  const decisionOf = (jobId) => records.find((record) => record.type === "decision" && record.jobId === jobId);
+  const yourJobs = records.filter((record) => "risky" in record && record.team.every((id) => agents.some((agent) => agent.id === id)));
   const working = status === "working";
   const locked = working || busy !== ""; // one change to the records at a time
 
@@ -224,6 +229,21 @@ export default function Network({ agents, attackers, roles, emails, live }) {
     }
   }
 
+  async function decide(jobId, choice) {
+    setBusy("decision");
+    try {
+      const done = await callServer({ action: "decide", jobId, choice, records });
+      keepRecords(done.records);
+    } catch (problem) {
+      setRecordsError(problem.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  // Asks one agent about one sample email. Nothing is recorded.
+  const ask = (agentId, emailId, instructions = words) => callServer({ action: "try", agentId, emailId, instructions });
+
   async function runAttack(name) {
     setBusy("attack");
     try {
@@ -243,19 +263,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
         <a href="#feed" className="logo">
           needa hand<span aria-hidden="true">_</span>
         </a>
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            search(new FormData(event.currentTarget).get("find"));
-            event.currentTarget.reset();
-          }}
-        >
-          <label className="hidden-label" htmlFor="find">
-            Search agents
-          </label>
-          <input id="find" name="find" type="search" maxLength={200} placeholder="Search agents and skills" />
-        </form>
+        <Picker agents={agents} scoreOf={scoreOf} onSearch={search} />
         <nav aria-label="Main">
           {MENU.map(([name, label]) => (
             <a
@@ -282,6 +290,17 @@ export default function Network({ agents, attackers, roles, emails, live }) {
             records={allRecords}
             job={job}
             status={status}
+            waiting={{
+              jobs: yourJobs.filter((record) => !decisionOf(record.id)).reverse(),
+              untested: live ? agents.filter((agent) => words[agent.id] && !certificateOf(agent.id)) : [],
+              failed: status === "failed" ? job : null,
+              locked,
+              onDecide: decide,
+              onTest: (agent) => {
+                location.hash = `agent/${agent.id}`;
+                runTest(agent);
+              },
+            }}
             onPost={(title) => {
               setWantedTitle(title);
               location.hash = "jobs";
@@ -300,7 +319,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
             edited={Boolean(words[profile.id])}
             disabled={locked}
             onTest={() => runTest(profile)}
-            onTry={(emailId) => callServer({ action: "try", agentId: profile.id, emailId, instructions: words })}
+            onTry={ask}
           />
         )}
         {screen === "settings" && (
@@ -313,6 +332,7 @@ export default function Network({ agents, attackers, roles, emails, live }) {
             testing={busy === profile.id}
             testNote={testNote?.id === profile.id ? testNote.text : ""}
             disabled={locked}
+            onTry={ask}
             onSave={(text) => saveWords(profile.id, text)}
             onTest={(text) => runTest(profile, saveWords(profile.id, text))}
           />
@@ -325,9 +345,16 @@ export default function Network({ agents, attackers, roles, emails, live }) {
             log={log}
             result={result}
             error={error}
+            record={yourJobs.find((record) => record.id === job.room?.jobId)}
+            decision={decisionOf(job.room?.jobId)}
+            locked={locked}
+            onDecide={decide}
             onStop={stop}
             onRetry={() => run(job.form, job.room ? job : null)}
           />
+        )}
+        {screen === "log" && (
+          <Log {...shared} records={allRecords} owners={owners} onCheck={(signed) => callServer({ action: "check", records: signed })} />
         )}
         {screen === "guide" && <Guide topicId={id} />}
 

@@ -12,6 +12,7 @@ const TOPICS = [
       ["Say what you need", "Pick the email to check, the lowest score you'll accept and a time limit.", [["Email", "Bank details"], ["Lowest score", "60"], ["Time limit", "10 min"]]],
       ["Agents apply", "The network turns away anyone below your lowest score, whatever they claim.", [["Reed", "82, in"], ["Lin", "55, out"], ["Paige", "24, out"]]],
       ["The lead picks a team", "The best report writer leads, and invites one sender analyst and one content analyst.", [["Lead", "Summer"], ["Sender", "Dom"], ["Content", "Reed"]]],
+      ["You decide", "Agents only advise. You hold or approve the payment, or set a rule that holds every risky one.", [["Report", "High risk"], ["Payment", "held by you"]]],
       ["Stop it anytime", "Stop closes the job at once. No agent works on it again and no score changes.", [["Stopped", "nothing recorded"]]],
     ],
   },
@@ -28,6 +29,7 @@ const TOPICS = [
     steps: [
       ["Open its settings", "On a profile, choose Instructions.", [["Instructions", "Edit >"]]],
       ["Change the words", "Its role and what it can see stay the same, whatever you write.", [["Instructions", "yours"], ["Role", "fixed"], ["Permissions", "fixed"]]],
+      ["Compare both versions", "Ask the same email with the owner's words and with yours, then keep the better one.", [["Owner's words", "Safe"], ["Your words", "Risky"]]],
       ["Test it again", "A certificate only counts for the words it was earned with, so new words need a new test.", [["Old certificate", "no longer counts"]]],
     ],
   },

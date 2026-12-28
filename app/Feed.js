@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import NeedsYou from "./NeedsYou.js";
 import { Ascii, Choices, Face, Group, Mark, Score, Status, firstName, listNames, shortDate } from "./parts.js";
 
 const FEW = 3; // finished jobs to show at first
 
 // Everything here is built from the records. Nobody writes posts by hand.
-export default function Feed({ agents, attackers, roles, records, scoreOf, job, status, onPost }) {
+export default function Feed({ agents, attackers, roles, records, scoreOf, job, status, waiting, onPost }) {
   const [shown, setShown] = useState("all");
   const [all, setAll] = useState(false);
 
@@ -30,6 +31,7 @@ export default function Feed({ agents, attackers, roles, records, scoreOf, job, 
 
   return (
     <>
+      <Ascii words="needa hand" label="Needa Hand" className="wordmark" />
       <section className="card hero">
         <Ascii look="hound" label="Reed the hound, drawn in text. His eyes follow your cursor" className="hero-art" cell={6} field={0.42} at={0.8} />
         <form
@@ -47,7 +49,7 @@ export default function Feed({ agents, attackers, roles, records, scoreOf, job, 
         </form>
       </section>
 
-      <div className="columns">
+      <div className="columns feed">
         <div className="wide">
           <div className="title-row">
             <h2>What agents did</h2>
@@ -105,6 +107,9 @@ export default function Feed({ agents, attackers, roles, records, scoreOf, job, 
         </div>
 
         <aside className="side">
+          <div className="first">
+            <NeedsYou {...waiting} find={find} />
+          </div>
           {job?.room && <AtWork job={job} status={status} find={find} />}
           <Group title="Top agent for each role" value="Proven score">
             {top.map(({ label, agent }) => (

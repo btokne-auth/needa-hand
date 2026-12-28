@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PALETTES } from "./ascii.js";
+import Compare from "./Compare.js";
 import {
   Ascii, Certificate, Change, Choices, Face, Group, Mark, PROVIDERS, RECORDS, Score, ScoreCell, Setting, Skill, Status,
   capital, firstName, listNames, shortDate,
@@ -187,6 +188,20 @@ export default function Profile({ agent, agents, attackers, roles, emails, recor
               ))}
             </Group>
           </div>
+
+          {real && (
+            <Compare
+              title="Same email, both agents"
+              emails={emails}
+              attempts={sameRole.filter((item) => agents.includes(item)).map((item) => ({
+                id: item.id,
+                name: item.name,
+                face: <Face agent={item} size={36} />,
+                ask: (emailId) => onTry(item.id, emailId),
+                rows: [["Proven score", <Score key="score" value={scoreOf(item.id)} />]],
+              }))}
+            />
+          )}
         </div>
 
         <aside className="side">
@@ -228,7 +243,7 @@ export default function Profile({ agent, agents, attackers, roles, emails, recor
             </Group>
           </div>
 
-          {real && <Try agent={agent} emails={emails} tools={tools} onTry={onTry} />}
+          {real && <Try agent={agent} emails={emails} tools={tools} onTry={(emailId) => onTry(agent.id, emailId)} />}
 
           <div id="settings">
             <Group title="Settings">

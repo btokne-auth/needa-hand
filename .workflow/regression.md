@@ -12,3 +12,5 @@
 | R8 | A rewritten agent loses its certificate | Test an agent, change its instructions, save | Shows "Not tested" until it's tested again | Pass | 2026-12-28 |
 | R9 | Instructions can't add permissions | `npm test` | The model never gets another role's records | Pass | 2026-12-28 |
 | R10 | Demo mode can't certify new words | Without keys: change instructions, Save and test | A message, and no certificate | Pass | 2026-12-28 |
+| R11 | Only a person approves a payment, once | `npm test` | The rule can only hold. A second decision is refused | Pass | 2026-12-28 |
+| R12 | The audit log finds changed records | Log, Check signatures | Says how many match, or that they don't | Pass | 2026-12-28 |

@@ -2,7 +2,7 @@
 
 // Small pieces every screen shares. DESIGN.md says when to use which.
 import { useEffect, useRef } from "react";
-import { paint } from "./ascii.js";
+import { paint, paintWords } from "./ascii.js";
 
 // ---------- ASCII characters ----------
 
@@ -16,6 +16,11 @@ function drawAll(time, calm) {
     const hidden = box.width === 0 || box.bottom < 0 || box.top > innerHeight;
     if (hidden || (calm && item.drawnAt === box.width)) continue;
     item.drawnAt = box.width;
+    const mouse = cursor && !calm ? [cursor.x - box.left, cursor.y - box.top] : null;
+    if (item.words) {
+      paintWords(canvas, item.words, { size: Math.round(box.width), height: Math.round(box.height), time, mouse });
+      continue;
+    }
     const { look, ...options } = item;
     const small = box.width < 150; // small ones use dots, because letters would blur
     paint(canvas, look, {
@@ -26,7 +31,7 @@ function drawAll(time, calm) {
       size: Math.round(box.width),
       height: Math.round(box.height),
       time,
-      mouse: cursor && !calm ? [cursor.x - box.left, cursor.y - box.top] : null,
+      mouse,
     });
   }
 }
@@ -47,16 +52,16 @@ function startLoop() {
   loop = requestAnimationFrame(frame);
 }
 
-// look = which character. cell, zoom, field and at are explained in ascii.js.
-export function Ascii({ look, label, className = "", cell, zoom, field, at }) {
+// look = which character, or words to draw instead. The rest is explained in ascii.js.
+export function Ascii({ look, words, label, className = "", cell, zoom, field, at }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
-    const options = Object.entries({ cell, zoom, field, at }).filter(([, value]) => value !== undefined);
+    const options = Object.entries({ words, cell, zoom, field, at }).filter(([, value]) => value !== undefined);
     onPage.set(canvas, { look, ...Object.fromEntries(options) });
     if (!loop) startLoop();
     return () => onPage.delete(canvas);
-  }, [look, cell, zoom, field, at]);
+  }, [look, words, cell, zoom, field, at]);
   return <canvas ref={ref} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={!label} />;
 }
 

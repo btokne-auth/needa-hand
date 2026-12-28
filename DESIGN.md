@@ -48,6 +48,12 @@ rows). Their looks are not copied.
 | Steps | Room | The log, sorted into the parts of a job. Closed until you open one |
 | Terminal | Room, Attacks | The same log, in a shell's style |
 | Stamp | Attacks | The result, once |
+| Wordmark | Feed | The name in ASCII. A light passes over it, and it moves away from the cursor |
+| Needs you | Feed | What waits for a person. The safer choice is the white button |
+| Agent picker | Menu search | Agents that fit while you type, with arrow keys |
+| Rule | Jobs | When, then, else: what happens after the report. The switch really changes it |
+| Side by side | Profile, Settings | One email, two answers: both agents of a role, or the owner's words and yours |
+| Audit log | Log | Every record, with the score before and after and its signature |
 | Step bars | Feed | Who has signed |
 | Permissions | Settings | Allowed or blocked, with the limit |
 

@@ -1,5 +1,5 @@
 import { runAttack } from "../../../lib/attacks.js";
-import { JobError, certify, doWork, finishJob, startJob, trustedRecords, tryAgent } from "../../../lib/job.js";
+import { JobError, certify, decide, doWork, finishJob, startJob, trustedRecords, tryAgent } from "../../../lib/job.js";
 
 export const maxDuration = 60; // seconds, enough for a model and its backup
 
@@ -18,6 +18,7 @@ const ACTIONS = {
   certify: ({ agentId, records, instructions }, request) => certify(agentId, records, caller(request, instructions)),
   try: ({ agentId, emailId, instructions }, request) => tryAgent(agentId, emailId, caller(request, instructions)),
   attack: ({ name, records }) => runAttack(name, records),
+  decide: ({ jobId, choice, records }) => decide(jobId, choice, records),
   finish: ({ room, messages, records }) => finishJob(room, messages, records),
 };
 

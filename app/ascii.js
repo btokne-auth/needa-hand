@@ -87,3 +87,29 @@ export function paint(canvas, kind, { size = 320, height = size, cell = 7, time 
     else c.fillText(RAMP[Math.min(9, Math.max(1, Math.round(v * 9)))], X, Y);
   }
 }
+
+// Draws words the same way: big letters made of small ones. A light passes over
+// them, and they move away from the cursor. The height follows from the width.
+export function paintWords(canvas, text, { size, height, time = 0, mouse = null }) {
+  const scale = 2, cell = Math.max(2.1, size / 190), rowH = cell * 1.25, cols = Math.floor(size / cell), rows = Math.floor(height / rowH);
+  if (canvas.width !== size * scale || canvas.height !== height * scale) { canvas.width = size * scale; canvas.height = height * scale; }
+  const off = (canvas.off ??= document.createElement("canvas")); off.width = cols; off.height = rows;
+  const o = off.getContext("2d", { willReadFrequently: true });
+  o.font = "800 100px ui-sans-serif, system-ui, sans-serif"; o.textBaseline = "middle"; o.fillStyle = "#fff";
+  const box = o.measureText(text);
+  o.setTransform((cols - 2) / box.width, 0, 0, (rows - 2) / (box.actualBoundingBoxAscent + box.actualBoundingBoxDescent), 1, 1);
+  o.fillText(text, 0, box.actualBoundingBoxAscent); o.setTransform(1, 0, 0, 1, 0, 0);
+  const px = o.getImageData(0, 0, cols, rows).data, c = canvas.getContext("2d");
+  c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, size, height);
+  c.font = `700 ${cell * 1.6}px ui-monospace, Menlo, Consolas, monospace`; c.textAlign = "center"; c.textBaseline = "middle";
+  const light = ((time * 0.16) % 1.6) * size - size * 0.2;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const v = px[(y * cols + x) * 4 + 3] / 255; if (v < 0.35) continue;
+    let X = (x + 0.5) * cell, Y = (y + 0.5) * rowH;
+    const near = Math.max(0, 1 - Math.abs(X - Y * 0.6 - light) / (size * 0.12));
+    if (mouse) { const dx = X - mouse[0], dy = Y - mouse[1], d = Math.hypot(dx, dy); if (d < 70) { const push = (1 - d / 70) * cell * 3; X += dx / (d || 1) * push; Y += dy / (d || 1) * push; } }
+    c.fillStyle = near > 0.5 ? "#f4f4f5" : near > 0 ? "#a1a1aa" : "#74747f";
+    if (cell < 4) { c.beginPath(); c.arc(X, Y, cell * 0.46, 0, 7); c.fill(); } // letters this small would blur
+    else c.fillText(RAMP[Math.min(9, 3 + Math.round(v * 3 + near * 3))], X, Y);
+  }
+}

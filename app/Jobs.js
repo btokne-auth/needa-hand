@@ -13,6 +13,7 @@ export default function Jobs({ agents, roles, emails, live, title, scoreOf, work
     minScore: 60,
     minutes: 10,
     mode: live ? "live" : "saved",
+    holdRisky: false,
   });
   const change = (changes) => setForm((current) => ({ ...current, ...changes }));
   const email = emails.find((item) => item.id === form.emailId);
@@ -105,6 +106,39 @@ export default function Jobs({ agents, roles, emails, live, title, scoreOf, work
             "Saved sample replies (demo mode)"
           )}
         </Setting>
+      </Group>
+
+      <Group
+        title="After the report"
+        value={
+          <label className="switch-row">
+            Hold risky payments
+            <input type="checkbox" className="switch" checked={form.holdRisky} onChange={(event) => change({ holdRisky: event.target.checked })} />
+          </label>
+        }
+      >
+        <ol className="rule">
+          {(form.holdRisky
+            ? [
+                ["When", "!", "The report says high risk"],
+                ["Then", "$", "Hold the payment"],
+                ["Then", "#", "Sign it in the audit log"],
+                ["Else", "?", "Wait for you to decide"],
+              ]
+            : [
+                ["When", "#", "The report is signed"],
+                ["Then", "?", "Wait for you to decide"],
+              ]
+          ).map(([word, sign, text]) => (
+            <li key={text}>
+              <span aria-hidden="true" className="sign">
+                {sign}
+              </span>
+              <code>{word}</code>
+              {text}
+            </li>
+          ))}
+        </ol>
       </Group>
 
       {working ? (

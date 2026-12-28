@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Compare from "./Compare.js";
 import { Certificate, Face, Group, Mark, PROVIDERS, Setting, Status } from "./parts.js";
 
 const MAX = 600; // the server cuts longer instructions too
 
 // The settings of one agent. Only its words can change, never what it can do.
-export default function Settings({ agent, agents, roles, live, custom, certificateOf, testing, testNote, disabled, onSave, onTest }) {
+export default function Settings({ agent, agents, roles, emails, live, custom, certificateOf, testing, testNote, disabled, onTry, onSave, onTest }) {
   const [text, setText] = useState(custom ?? agent.instructions);
   const role = roles[agent.role];
   const certificate = certificateOf(agent.id);
@@ -92,6 +93,34 @@ export default function Settings({ agent, agents, roles, live, custom, certifica
           )}
         </form>
       </Group>
+
+      {/* Saved replies never read the words, so only real models can compare them. */}
+      {live && words && words !== agent.instructions && (
+        <Compare
+          key={words} // an answer belongs to the words that got it
+          title="Same email, both versions"
+          emails={emails}
+          attempts={[
+            ["owner", "Owner's words", agent.instructions, null],
+            ["yours", "Your words", words, words],
+          ].map(([id, name, version, saveAs]) => ({
+            id,
+            name,
+            ask: (emailId) => onTry(agent.id, emailId, { [agent.id]: version }),
+            foot: (
+              <button
+                disabled={saved === version}
+                onClick={() => {
+                  setText(version);
+                  onSave(saveAs);
+                }}
+              >
+                {saved === version ? "In use" : "Use this"}
+              </button>
+            ),
+          }))}
+        />
+      )}
 
       <Group title="Permissions" value="Set by its role">
         {permissions.map(([name, limit, allowed]) => (

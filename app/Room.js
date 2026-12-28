@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PALETTES } from "./ascii.js";
+import { Decide } from "./NeedsYou.js";
 import { cluesIn, splitByClues } from "./evidence.js";
 import { Choices, Face, Group, Mark, RECORDS, Score, Status, Terminal, firstName } from "./parts.js";
 
@@ -16,7 +17,7 @@ const MESSAGES = {
 };
 
 // One job, from the shortlist to the marks.
-export default function Room({ job, status, log, result, error, agents, roles, emails, onStop, onRetry }) {
+export default function Room({ job, status, log, result, error, agents, roles, emails, record, decision, locked, onDecide, onStop, onRetry }) {
   const find = (id) => agents.find((agent) => agent.id === id);
   const working = status === "working";
   const { form, room, messages, applicants = [] } = job;
@@ -77,7 +78,9 @@ export default function Room({ job, status, log, result, error, agents, roles, e
       )}
 
       {room && <TeamMap room={room} messages={messages} working={working} result={result} find={find} roles={roles} />}
-      {result && <Report result={result} />}
+      {result && (
+        <Report result={result}>{record && <Decide job={record} decision={decision} locked={locked} onDecide={onDecide} />}</Report>
+      )}
       {result && <ScoreCards team={result.team} find={find} roles={roles} />}
 
       <div className="columns">
@@ -234,7 +237,7 @@ function Wire({ state, bend }) {
 
 // ---------- Report and marks ----------
 
-const Report = ({ result: { report, warning } }) => (
+const Report = ({ result: { report, warning }, children }) => (
   <Group title="Report">
     {warning && (
       <p role="alert" className="warning">
@@ -247,6 +250,7 @@ const Report = ({ result: { report, warning } }) => (
       <div>
         <small>Next step</small>
         <strong>{report.nextStep}</strong>
+        {children}
       </div>
     </div>
   </Group>
@@ -403,6 +407,7 @@ function phasesOf(log, agents) {
     const worker = named(line.who)[0];
     const name =
       line.step === "stop" ? "Stopped"
+      : line.what === "Held the payment" ? "Decision"
       : line.step === "finish" ? (line.who === "Network" ? "Marks" : "Reviews")
       : line.step !== "start" ? `${worker.name} worked`
       : line.what === "Applied" ? "Applications"

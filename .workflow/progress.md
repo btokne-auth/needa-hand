@@ -58,3 +58,5 @@
   edited instructions still need a live run.
 - task7c: the room's team map, marks, findings and activity were redone, and the
   filler text was removed. Saved replies work on the live link. 47 tests pass.
+- task7d: payment decisions (signed), Needs you, hold rule, agent picker, side by side,
+  audit log and wordmark. 49 tests pass. Not yet tried with real models.
