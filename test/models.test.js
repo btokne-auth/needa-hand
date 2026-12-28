@@ -70,6 +70,13 @@ test("the backup takes over after an error or an unclear reply", async () => {
   }
 });
 
+test("a model that refuses the thinking setting is asked again without it", async () => {
+  globalThis.fetch = async (url, options) =>
+    JSON.parse(options.body).reasoning_effort ? new Response("bad setting", { status: 400 }) : perfectReply(options);
+  const { message } = await doWork(startJob(form, []).room, "sender", []);
+  assert.equal(message.source, "openai/gpt-oss-120b");
+});
+
 test("if every model fails, the visitor gets a clear message", async () => {
   globalThis.fetch = async () => {
     throw new Error("network down");
