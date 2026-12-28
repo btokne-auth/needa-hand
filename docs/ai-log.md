@@ -8,3 +8,5 @@ bottom. Part of the submission.
 | 2026-12-28 | Turned my concept and requirements into a staged plan and wrote these docs | It planned before it had the problem PDF, and kept my idea of the network picking all three agents. The PDF wants an agent to find its own partners | The lead agent now picks its two partners |
 | 2026-12-28 | Suggested names: Subok, Kilatis, Patunay, Provenwork | Not the playful style I was after | Rejected them and used my own names, Needa Hand and Larpedin Max. Making Max the impersonation attacker was the AI's suggestion |
 | 2026-12-28 | Suggested signed records in the browser with no database | | Approved, as long as its limits are stated openly |
+| 2026-12-28 | Set up the blank Next.js app | Next.js was adding its own text to `AGENTS.md` in dev mode, which could break later patches. The AI's own test caught it before I got the patch | Turned off in `next.config.mjs` |
+| 2026-12-28 | Wrote the agents, sample emails, past jobs, scoring, signatures and tests | | |

@@ -23,6 +23,17 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
   Groq and NVIDIA; saved replies when there are no keys
 - Free tiers only
 
+## Code map
+| File | What it does |
+|---|---|
+| `lib/agents.js` | The 6 agents, and what each role may use |
+| `lib/emails.js` | 12 emails with answers (server only) and the hidden tests |
+| `lib/history.js` | Made-up past jobs and reviews |
+| `lib/sign.js` | Agent signatures and the record chain (server only) |
+| `lib/trust.js` | Marks, review weights and reputation |
+| `lib/team.js` | Applicants, filter, lead and partners |
+| `test/trust.test.js` | Checks for all of the above: `npm test` |
+
 ## Stages
 | Stage | What it adds | Status |
 |---|---|---|

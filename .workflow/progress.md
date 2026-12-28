@@ -2,7 +2,7 @@
 
 ## Now
 - **Stage:** 1, core flow
-- **Current task:** task1, blank Next.js app live on Vercel
+- **Current task:** task3, the job page and the room, working from start to finish
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -27,5 +27,7 @@
 ## Sessions
 ### 2026-12-28
 - Repo set up and pushed. Problem, plan and name decided.
-- task1: blank Next.js app (plain JavaScript). Builds and loads locally; the
-  Vercel link is still to be checked.
+- task1: blank Next.js app (plain JavaScript). Builds and loads locally and
+  at https://needa-hand.vercel.app without a sign-in.
+- task2: agents, emails, scoring, signatures and team picking. 9 tests pass.
+  Nothing on screen yet.
