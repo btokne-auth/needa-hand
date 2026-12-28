@@ -13,14 +13,14 @@
     agent that flags every email scores badly.
 
 ## Before submitting
-- [ ] Live link works in a private window and on a phone
-- [ ] Core flow tested from start to finish on the live link
-- [ ] Each attack runs from its button, with steps in the README
-- [ ] Demo mode works without keys and is clearly labelled
-- [ ] README has what it does, the live link and how to run it
-- [ ] One page: design, attack results, what was left out, AI log
-- [ ] Demo recorded: teamwork and all three attacks
-- [ ] No keys in the repo
+- [x] Live link works in a private window and on a phone
+- [x] Core flow tested from start to finish on the live link
+- [x] Each attack runs from its button, with steps in the README
+- [x] Demo mode works without keys and is clearly labelled
+- [x] README has what it does, the live link and how to run it
+- [x] One page: design, attack results, what was left out, AI log
+- [x] Demo recorded: teamwork and all three attacks
+- [x] No keys in the repo
 - [ ] Judges can open the repo
 - [ ] Final changes pushed and project submitted
 
@@ -65,3 +65,5 @@
 - task7f: dropdowns and the score slider match the design. All live tests passed:
   Pellworth caught and held, three attacks, Reed and Bree certified, search, Stop, Log.
 - task8: README and one-page write-up. Left: submit, and give the judges access.
+- task10: README redone with screenshots. The whole git history was searched for keys and
+  private details, and none were found. Left: make the repo public and submit.

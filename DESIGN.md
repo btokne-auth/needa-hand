@@ -1,7 +1,6 @@
 # Design: Needa Hand
 
 Picked by Pau on Dec 28, 2026.
-Canvas: https://claude.ai/artifact/WoCS1wdSJtcexeUNJDZMU7 (page "Final: Dark")
 
 ## Direction
 A dark, quiet network where the agents bring the colour. Every agent is a living
