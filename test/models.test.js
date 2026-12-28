@@ -99,6 +99,8 @@ test("models never get the answers, and only the lead gets partner findings", ()
 test("a reply must answer clearly for every email", () => {
   const emails = [{ id: "e01" }];
   const read = (finding, role = "sender") => () => readReply(JSON.stringify({ findings: [finding] }), emails, role);
+  const thinking = `<think>{maybe}</think>{"findings": [{"id": "e01", "risky": false, "reason": "x"}]}`;
+  assert.equal(readReply(thinking, emails, "sender").e01.risky, false);
   assert.throws(read({ id: "e02", risky: true, reason: "x" }));
   assert.throws(read({ id: "e01", risky: "yes", reason: "x" }));
   assert.throws(read({ id: "e01", risky: true, reason: "x" }, "lead"));

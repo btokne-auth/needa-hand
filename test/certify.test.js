@@ -10,7 +10,7 @@ import { ROLES } from "../lib/agents.js";
 const realFetch = globalThis.fetch;
 const realError = console.error;
 afterEach(() => {
-  delete process.env.NVIDIA_NEEDA_HAND;
+  delete process.env.GROQ_NEEDA_HAND;
   delete process.env.META_NEEDA_HAND;
   globalThis.fetch = realFetch;
   console.error = realError;
@@ -32,7 +32,7 @@ test("a certificate is signed, and retesting never changes the score", async () 
 });
 
 test("a failed model test never uses the backup and says why", async () => {
-  process.env.NVIDIA_NEEDA_HAND = process.env.META_NEEDA_HAND = "test-key";
+  process.env.GROQ_NEEDA_HAND = process.env.META_NEEDA_HAND = "test-key";
   console.error = () => {};
   let calls = 0;
   globalThis.fetch = async () => {

@@ -2,18 +2,30 @@
 // text into a list of numbers, and texts with a similar meaning get similar
 // numbers. It runs in the visitor's browser, so it needs no key and what they
 // type stays on their device. It loads only when someone searches.
-const LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js";
+// Two hosts for the same library, because some networks block one of them.
+const HOSTS = ["https://unpkg.com", "https://cdn.jsdelivr.net/npm"];
+const LIBRARY = "@huggingface/transformers@4.3.2/dist/transformers.min.js";
 const MODEL = "Xenova/all-MiniLM-L6-v2";
 
 let loading = null;
 
+async function loadFrom([host, ...others]) {
+  try {
+    const { env, pipeline } = await import(/* turbopackIgnore: true */ `${host}/${LIBRARY}`);
+    const { versions, wasm } = env.backends.onnx;
+    wasm.wasmPaths = `${host}/onnxruntime-web@${versions.web}/dist/`; // the part that runs the model
+    return await pipeline("feature-extraction", MODEL, { dtype: "q8" });
+  } catch (error) {
+    if (others.length === 0) throw error;
+    return loadFrom(others);
+  }
+}
+
 function loadModel() {
-  loading ??= import(/* turbopackIgnore: true */ LIBRARY)
-    .then(({ pipeline }) => pipeline("feature-extraction", MODEL, { dtype: "q8" }))
-    .catch((error) => {
-      loading = null; // so the next search can try again
-      throw error;
-    });
+  loading ??= loadFrom(HOSTS).catch((error) => {
+    loading = null; // so the next search can try again
+    throw error;
+  });
   return loading;
 }
 

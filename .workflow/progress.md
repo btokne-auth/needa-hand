@@ -40,5 +40,7 @@
 - task5: three attacks with buttons, reports and `npm run attacks`. Six agents
   now use six models. Works on the live link.
 - task6: search by meaning with MiniLM, and certificate tests. Search tested in
-  a browser with the real model files. GLM, Kimi and Inkling still need a live
-  run: press Test on Lin, Bree and Paige.
+  a browser with the real model files. Inkling took its live test.
+- task6b: search now loads from unpkg first, because jsDelivr was blocked on one
+  network. Test results show under the agent. GLM and Kimi were too slow, so Lin
+  uses Qwen and Bree uses Gemma; both still need a live run.

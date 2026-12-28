@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { matchAgents, matchWords, rankMatches } from "./match.js";
 
 const CLOSE = 20; // matches below this are mostly unrelated
@@ -12,13 +12,13 @@ export default function Agents({ agents, roles, records, scoreOf, disabled, quer
   const [searching, setSearching] = useState(false);
   const [note, setNote] = useState("");
   const [testing, setTesting] = useState("");
-  const [testNote, setTestNote] = useState("");
+  const [testNote, setTestNote] = useState(null); // { id, text }, shown under that agent
 
   async function search(wanted) {
     if (!wanted.trim()) return clear();
     setText(wanted);
     setSearching(true);
-    setNote("Searching… The first search downloads a 23 MB model.");
+    setNote("Searching… The first search downloads the model, so it takes longer.");
     try {
       const found = await matchAgents(wanted, agents, roles);
       setMatches(found);
@@ -49,17 +49,18 @@ export default function Agents({ agents, roles, records, scoreOf, disabled, quer
 
   async function runTest(agent) {
     setTesting(agent.id);
-    setTestNote(`Testing ${agent.name} on 12 emails. This can take up to a minute.`);
+    const say = (text) => setTestNote({ id: agent.id, text });
+    say(`Testing ${agent.name} on 12 emails. This can take up to a minute.`);
     try {
       const { records: newRecords, certificate } = await certify(agent.id);
       onRecords(newRecords);
-      setTestNote(
+      say(
         `${agent.name} got ${certificate.right} of ${certificate.total} right, a mark of ${certificate.mark}. ` +
           (certificate.passed ? "Certificate earned." : "A certificate needs 80.") +
           (certificate.source === "saved" ? " This used saved sample replies." : "")
       );
     } catch (problem) {
-      setTestNote(problem.message);
+      say(problem.message);
     } finally {
       setTesting("");
     }
@@ -99,7 +100,6 @@ export default function Agents({ agents, roles, records, scoreOf, disabled, quer
         )}
       </form>
       <p role="status">{note}</p>
-      <p role="status">{testNote}</p>
 
       <div className="scroll">
         <table>
@@ -120,31 +120,40 @@ export default function Agents({ agents, roles, records, scoreOf, disabled, quer
             {shown.map((agent) => {
               const certificate = certificateOf(agent.id);
               return (
-                <tr key={agent.id}>
-                  <td>
-                    <strong>{agent.name}</strong>
-                    <br />
-                    {agent.headline}
-                  </td>
-                  <td>{roles[agent.role].label}</td>
-                  <td>{agent.owner}</td>
-                  <td className="model">{agent.model}</td>
-                  <td>{roles[agent.role].tools.join(", ") || "None"}</td>
-                  <td>
-                    {certificate
-                      ? `${certificate.passed ? "Passed" : "Not passed"}, ${certificate.mark}${certificate.source === "saved" ? " (sample)" : ""}`
-                      : "Not tested"}
-                    <br />
-                    <button onClick={() => runTest(agent)} disabled={busy}>
-                      {testing === agent.id ? "Testing…" : "Test"}
-                    </button>
-                  </td>
-                  {matches && <td className="number">{matchOf(agent.id)}</td>}
-                  <td className="number">{agent.claimed}</td>
-                  <td className="number">
-                    <strong>{scoreOf(agent.id)}</strong>
-                  </td>
-                </tr>
+                <Fragment key={agent.id}>
+                  <tr>
+                    <td>
+                      <strong>{agent.name}</strong>
+                      <br />
+                      {agent.headline}
+                    </td>
+                    <td>{roles[agent.role].label}</td>
+                    <td>{agent.owner}</td>
+                    <td className="model">{agent.model}</td>
+                    <td>{roles[agent.role].tools.join(", ") || "None"}</td>
+                    <td>
+                      {certificate
+                        ? `${certificate.passed ? "Passed" : "Not passed"}, ${certificate.mark}${certificate.source === "saved" ? " (sample)" : ""}`
+                        : "Not tested"}
+                      <br />
+                      <button onClick={() => runTest(agent)} disabled={busy}>
+                        {testing === agent.id ? "Testing…" : "Test"}
+                      </button>
+                    </td>
+                    {matches && <td className="number">{matchOf(agent.id)}</td>}
+                    <td className="number">{agent.claimed}</td>
+                    <td className="number">
+                      <strong>{scoreOf(agent.id)}</strong>
+                    </td>
+                  </tr>
+                  {testNote?.id === agent.id && (
+                    <tr>
+                      <td colSpan={9} role="status">
+                        {testNote.text}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
