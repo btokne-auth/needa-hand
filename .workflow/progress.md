@@ -2,7 +2,7 @@
 
 ## Now
 - **Stage:** 1, core flow
-- **Current task:** task3, the job page and the room, working from start to finish
+- **Current task:** task4, real model calls with a timeout, backup and saved replies
 - **Stage 1 brief (approved):**
   - Goal: a visitor posts the supplier email job, watches three agents team up
     and work in the room, then sees their scores change.
@@ -31,3 +31,6 @@
   at https://needa-hand.vercel.app without a sign-in.
 - task2: agents, emails, scoring, signatures and team picking. 9 tests pass.
   Nothing on screen yet.
+- task3: job page, room, Stop, results and signed records, with saved replies.
+  18 tests pass, and a browser run covered finish, stop, retry, changed
+  records and phone width. Still to check on the live link.

@@ -32,7 +32,11 @@ Brief and requirements: `docs/problem.md`. Not today: `docs/later.md`.
 | `lib/sign.js` | Agent signatures and the record chain (server only) |
 | `lib/trust.js` | Marks, review weights and reputation |
 | `lib/team.js` | Applicants, filter, lead and partners |
-| `test/trust.test.js` | Checks for all of the above: `npm test` |
+| `lib/saved.js` | Saved sample replies, used without model keys (server only) |
+| `lib/job.js` | A whole job: start, work, finish (server only) |
+| `app/api/job/route.js` | The one API route: check, start, work, finish |
+| `app/Network.js` | The page: agents, job form, room, Stop, results |
+| `test/` | Checks for all of the above: `npm test` |
 
 ## Stages
 | Stage | What it adds | Status |
