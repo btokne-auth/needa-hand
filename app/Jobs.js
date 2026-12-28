@@ -31,7 +31,8 @@ export default function Jobs({ agents, roles, emails, live, title, scoreOf, work
     >
       <h1>Post a job</h1>
 
-      <Group title="Job" value="Payment review">
+      <Group title="Job">
+        <Setting label="Category">Payment review</Setting>
         <label className="row">
           Title
           <input required maxLength={80} value={form.title} onChange={(event) => change({ title: event.target.value })} />
