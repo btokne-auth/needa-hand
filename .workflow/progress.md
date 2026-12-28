@@ -64,3 +64,4 @@
   plain code now checks the address too. 51 tests pass.
 - task7f: dropdowns and the score slider match the design. All live tests passed:
   Pellworth caught and held, three attacks, Reed and Bree certified, search, Stop, Log.
+- task8: README and one-page write-up. Left: submit, and give the judges access.
